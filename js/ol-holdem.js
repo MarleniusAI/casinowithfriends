@@ -109,7 +109,7 @@ class Server{
 
 class Client{
   constructor(box,api){this.api=api;this.box=box;this.hand=null;this.rc=[];this.bArr=[];this.prev=[];this.stakeSel=0;
-    box.innerHTML=`<div class="pk-table olpk" id="opk-table"><div class="pk-felt"></div><div class="pk-dealer" id="opk-dealer"></div>
+    box.innerHTML=`<div class="olpk-wrap"><div class="olpk-main"><div class="pk-table olpk" id="opk-table"><div class="pk-felt"></div><div class="pk-dealer" id="opk-dealer"></div>
       <div class="pk-center"><div class="pk-info" id="opk-info"></div><div class="pk-pot" id="opk-pot"><i class="coin"></i>Банк: <span id="opk-potv">0</span></div><div class="cards pk-board" id="opk-board"></div></div>
       <div class="dbtn" id="opk-btn">D</div></div>
       <div class="pk-controls hide" id="opk-acts"><button class="btn lg" id="opk-fold">Пас</button><button class="btn lg green" id="opk-call">Чек</button>
@@ -118,8 +118,8 @@ class Client{
       <div class="pk-controls" id="opk-sit"><span class="sub">Бай-ин: <b id="opk-buyv"></b></span><input type="range" id="opk-buy"><button class="btn primary" id="opk-sitbtn">Сесть за стол</button>
         <button class="btn hide" id="opk-rebuy">Докупить</button><button class="btn hide" id="opk-stand">Встать</button></div>
       <div class="pk-controls olpk-host" id="opk-host"><span class="sub">Хост:</span><div class="seg" id="opk-stakes"></div><button class="btn sm" id="opk-bot">+ Бот</button><button class="btn sm" id="opk-unbot">− Бот</button></div>
-      <div class="panel olpk-log"><div class="pk-log" id="opk-log"></div></div>`;
-    const T=$('#opk-table',box);this.table=T;this.dealer=new Dealer($('#opk-dealer',box),DEALERS.holdem);
+      <div class="panel olpk-log"><div class="pk-log" id="opk-log"></div></div></div><div class="panel pk-cpanel"><h4>Комбинации</h4><div class="pk-combos"></div></div></div>`;
+    const T=$('#opk-table',box);this.table=T;PKX.combos($('.pk-combos',box));this.dealer=new Dealer($('#opk-dealer',box),DEALERS.holdem);
     this.seats=range(0,N-1).map(()=>{const root=document.createElement('div');root.className='seat';root.innerHTML='<div class="cards"></div><div class="pbox"><div class="pav"></div><div class="pinfo"><b></b><span></span></div><div class="dots"><i></i><i></i><i></i></div><div class="pact"></div></div><div class="hname"></div>';T.append(root);
       const be=document.createElement('div');be.className='pbet';be.innerHTML='<i class="mchip"></i><b></b>';T.append(be);
       root.addEventListener('click',()=>this.trySit(this.seats.indexOf(o)));const o={root,be,cards:$('.cards',root),box:$('.pbox',root),av:$('.pav',root),nm:$('.pinfo b',root),st:$('.pinfo span',root),act:$('.pact',root),hn:$('.hname',root)};return o});
@@ -170,7 +170,7 @@ class Client{
     buy.classList.toggle('hide',!!inH);$('#opk-buyv',this.box).parentNode.classList.toggle('hide',!!inH);
     $('#opk-host',this.box).classList.toggle('hide',!this.api.isHost());$$('#opk-stakes button',this.box).forEach(b=>b.classList.toggle('on',+b.dataset.st===v.stI));
     $('#opk-log',this.box).innerHTML=v.log.map(t=>`<div>${t}</div>`).join('');
-    const info=$('#opk-info',this.box);
+    PKX.markCombos($('.pk-combos',this.box),s&&s.inHand&&!s.folded?s.cards:[],v.board);const info=$('#opk-info',this.box);
     if(s&&s.inHand&&!s.folded&&s.cards[0]&&s.cards[1]&&v.phase==='hand'){const key=v.board.length+':'+v.hand;if(this.infoKey!==key){this.infoKey=key;const c=s.cards;let t=v.board.length?'Ваша рука: '+PKX.handName(PKX.eval7(c.concat(v.board))):c[0].r===c[1].r?'Карманная пара':c[0].s===c[1].s?'Одномастные':'Разномастные';
         const opp=v.seats.filter(x=>x&&x.inHand&&!x.folded).length-1;t+=` · шанс ≈ ${Math.round(PKX.equity(c,v.board,opp,400)*100)}%`;info.textContent=t}}
     else if(v.phase==='wait'){this.infoKey=null;info.textContent=v.seats.filter(Boolean).length<2?'Ждём игроков: нужно минимум двое (хост может добавить бота)':'Скоро новая раздача…'}

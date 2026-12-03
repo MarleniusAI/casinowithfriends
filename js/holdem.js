@@ -107,7 +107,7 @@ $$('[data-pr]').forEach(b=>b.onclick=()=>{const rg=$('#pk-raise');const v=b.data
 $('#pk-fold').onclick=()=>G.resolveHuman&&G.resolveHuman({a:'fold'});
 $('#pk-call').onclick=()=>G.resolveHuman&&G.resolveHuman({a:G.cur-me.b>0?'call':'check'});
 $('#pk-raise-btn').onclick=()=>G.resolveHuman&&G.resolveHuman({a:'raise',to:+$('#pk-raise').value});
-function hint(){if(me.folded||!me.hole.length){infoEl.textContent='';return}
+function hint(){markCombos($('#pk-combos'),me.folded?[]:me.hole,G.board);if(me.folded||!me.hole.length){infoEl.textContent='';return}
   let t;if(G.board.length)t='Ваша рука: '+handName(eval7(me.hole.concat(G.board)));else t=me.hole[0].r===me.hole[1].r?'Карманная пара':me.hole[0].s===me.hole[1].s?'Одномастные':'Разномастные';
   if($('#pk-hint').checked){const eq=equity(me.hole,G.board,alive()-1,500);t+=` · шанс выиграть ≈ ${Math.round(eq*100)}%`;const toCall=G.cur-me.b;if(toCall>0&&G.resolveHuman)t+=` · для колла нужно ${Math.round(toCall/(potTotal()+toCall)*100)}%`}
   infoEl.textContent=t}
@@ -202,5 +202,20 @@ $('#pk-leave').onclick=()=>{if(!G.running)leave()};
 PAGES.holdem={show(){G.away=false;if(!G.seated){showBuyin(false);setTimeout(()=>dealer.say('Добрый вечер! Присаживайтесь за стол.'),400)}ui()},
   hide(){G.away=true;if(G.resolveHuman)G.resolveHuman({a:G.cur-me.b>0?'fold':'check'});if(!G.running&&G.seated)leave()}};
 moveBtn();ui();updSeat(me);
-window.PKX={eval7,handName,best5,equity,BOTS,STAKES};
+/* ---------- таблица комбинаций сбоку стола ---------- */
+const COMBOS=[['Роял-флеш','A♠ K♠ Q♠ J♠ 10♠','Стрит от десятки до туза одной масти'],['Стрит-флеш','9♥ 8♥ 7♥ 6♥ 5♥','Пять карт подряд одной масти'],
+  ['Каре','Q♠ Q♥ Q♦ Q♣ 5♠','Четыре карты одного достоинства'],['Фулл-хаус','K♠ K♥ K♦ 7♣ 7♠','Сет и пара'],['Флеш','A♦ J♦ 8♦ 6♦ 2♦','Пять карт одной масти'],
+  ['Стрит','10♣ 9♦ 8♠ 7♥ 6♣','Пять карт подряд'],['Сет','8♠ 8♥ 8♦ K♣ 3♠','Три карты одного достоинства'],['Две пары','J♠ J♥ 4♦ 4♣ A♠','Две разные пары'],
+  ['Пара','10♠ 10♥ K♦ 6♣ 3♠','Две карты одного достоинства'],['Старшая карта','A♠ Q♦ 9♣ 6♥ 3♠','Ничего не собрано — решает старшая карта']];
+const catOf=x=>{const c=Math.floor(x/15**5);return c===8&&Math.floor(x/15**4)%15===14?9:c};
+function combos(el){el.innerHTML=COMBOS.map(([n,ex,d],i)=>`<div class="pkc" data-c="${9-i}" title="${d}"><b>${n}</b><span>${ex.split(' ').map(c=>`<i class="${/[♥♦]/.test(c)?'r':''}">${c}</i>`).join('')}</span><em></em></div>`).join('')}
+/* подсвечивает комбинацию игрока (золотом) и комбинацию, которая лежит на самом столе (рамкой) */
+function markCombos(el,hole,board){if(!el)return;hole=(hole||[]).filter(Boolean);board=(board||[]).filter(Boolean);
+  const my=hole.length?catOf(eval7(hole.concat(board))):-1,tb=board.length>=3?catOf(eval7(board)):-1;
+  $$('.pkc',el).forEach(r=>{const c=+r.dataset.c,on=c===my,t=c===tb;
+    if(on&&!r.classList.contains('me'))restartAnim(r,'flash');
+    r.classList.toggle('me',on);r.classList.toggle('tbl',t);$('em',r).textContent=on&&t?'у вас и на столе':on?'у вас':t?'на столе':''})}
+window.PKX={eval7,handName,best5,equity,BOTS,STAKES,combos,markCombos};
 })();
+
+PKX.combos($('#pk-combos'));

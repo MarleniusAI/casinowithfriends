@@ -1,0 +1,69 @@
+/* ===== ДУРАК ===== */
+.dk-setup{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center}
+.dk-setup .seg{flex-wrap:wrap;justify-content:center}
+.dk-table{position:relative;border-radius:24px;padding:16px 14px 12px;min-height:430px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.dk-opps{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;--cw:34px}
+.dk-opp{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 10px 6px;border-radius:14px;background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.08);min-width:96px;transition:border-color .25s,box-shadow .25s,opacity .3s}
+.dk-opp.turn{border-color:var(--gold);box-shadow:0 0 18px rgba(245,197,66,.45)}
+.dk-opp.def{border-color:#5ab0ff;box-shadow:0 0 18px rgba(90,176,255,.35)}
+.dk-opp.out{opacity:.5}
+.dk-backs{display:flex;min-height:calc(var(--cw)*1.4)}
+.dk-backs .card3d+.card3d{margin-left:calc(var(--cw)*-.62)}
+.dk-oname{display:flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap}
+.dk-oname i{font-style:normal;background:rgba(255,255,255,.12);border-radius:8px;padding:0 6px;font-size:12px}
+.dk-av{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--c,#3a4566);font-size:15px;font-weight:800;color:#fff;flex:none}
+.dk-tag{font-size:11px;font-weight:700;color:#000;background:var(--gold);border-radius:8px;padding:1px 7px}
+.dk-opp.def .dk-tag{background:#5ab0ff}
+.dk-mid{display:grid;grid-template-columns:96px minmax(0,1fr) 96px;align-items:center;gap:8px;flex:1}
+.dk-deck,.dk-bito{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;--cw:54px;min-height:110px}
+.dk-deck .dk-trump{position:absolute;left:50%;top:50%;transform:translate(-30%,-50%) rotate(90deg);transition:opacity .4s}
+.dk-deck .dk-trump.gone{opacity:.35}
+.dk-deck .dk-pile{position:relative;transform:translateX(-14px);filter:drop-shadow(2px 3px 0 rgba(0,0,0,.35))}
+.dk-dn{position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);border-radius:10px;padding:1px 8px;font-size:12px;z-index:3}
+.dk-bito{--cw:46px;opacity:.85}.dk-bito .card3d{transform:rotate(-14deg)}
+.dk-bito span{font-size:12px;margin-top:6px;color:#d6dbea}
+.dk-field{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:14px 30px;min-height:130px;--cw:62px;padding:6px 0}
+.dk-pair{position:relative;width:calc(var(--cw) + 20px);height:calc(var(--cw)*1.4 + 18px);border-radius:10px}
+.dk-pair .dk-a{position:absolute;left:0;top:0}
+.dk-pair .dk-d{position:absolute;left:20px;top:18px;transform:rotate(9deg);z-index:2}
+.dk-pair.target{cursor:pointer}
+.dk-pair.target .dk-a .face{box-shadow:0 0 0 3px var(--gold),0 0 18px rgba(245,197,66,.6)}
+.dk-empty{color:rgba(255,255,255,.55);font-size:15px}
+.dk-status{text-align:center;font-size:14px;color:#e8edf8;background:rgba(0,0,0,.3);border-radius:12px;padding:7px 12px;align-self:center;max-width:100%}
+.dk-me{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:12px}
+.dk-myname{display:flex;gap:8px;align-items:center;min-height:22px}
+.dk-hand{display:flex;justify-content:center;width:100%;box-sizing:border-box;--cw:74px;padding:14px 10px 6px;max-width:100%}
+.dk-hand .card3d{transition:transform .18s,filter .2s;cursor:default}
+.dk-hand .card3d+.card3d{margin-left:min(calc(var(--cw)*-.28),calc((100% - var(--n)*var(--cw)) / (var(--n) - 1)))}
+.dk-hand .card3d.ok{cursor:pointer}
+.dk-hand .card3d.ok .face.front{box-shadow:0 0 0 2px rgba(245,197,66,.85),0 4px 12px rgba(0,0,0,.45)}
+.dk-hand .card3d.ok:hover,.dk-hand .card3d.sel{transform:translateY(-14px)}
+.dk-hand .card3d.sel .face.front{box-shadow:0 0 0 3px #5ab0ff,0 0 18px rgba(90,176,255,.7)}
+.dk-hand .card3d.tr .face.front::after{content:"★";position:absolute;right:4px;top:3px;font-size:11px;color:#c99a00}
+.dk-btns{display:flex;gap:10px;justify-content:center;min-height:48px}
+.dk-new{animation:dkIn .38s cubic-bezier(.2,1.1,.4,1)}
+.dk-pair .dk-d.dk-new{animation:dkInD .38s cubic-bezier(.2,1.1,.4,1)}
+@keyframes dkIn{from{opacity:0;transform:translateY(-26px) scale(.85)}to{opacity:1}}
+@keyframes dkInD{from{opacity:0;transform:translateY(26px) rotate(30deg) scale(.85)}to{opacity:1;transform:rotate(9deg)}}
+.dk-over{position:absolute;inset:0;background:rgba(5,8,16,.62);display:flex;align-items:center;justify-content:center;z-index:10;animation:pageIn .3s}
+.dk-over .mbox{text-align:center;max-width:340px}
+.dk-over h3{font-size:26px;margin:0 0 8px}
+.dk-overbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.dk-lobby{display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center}
+.dk-lobby h3{margin:0}
+.dk-seats{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.dk-seat{display:flex;align-items:center;gap:7px;padding:8px 12px;border-radius:12px;background:var(--panel2);border:2px solid var(--line)}
+.dk-seat.me{border-color:var(--gold)}.dk-seat.rdy i{color:var(--win)}
+.dk-seat i{font-style:normal;font-size:12px;color:var(--mut)}
+.dk-hostrow{flex-wrap:wrap;gap:8px}
+.dk-timer{text-align:center;color:var(--mut);font-size:13px;min-height:18px;margin-top:6px}
+@media (max-width:600px){
+  .dk-table{padding:10px 6px 8px;min-height:360px;border-radius:18px;gap:8px}
+  .dk-opps{gap:6px;--cw:22px}.dk-opp{min-width:0;padding:5px 6px 4px}.dk-oname{font-size:11.5px;gap:4px}.dk-av{width:20px;height:20px;font-size:12px}
+  .dk-mid{grid-template-columns:52px minmax(0,1fr) 40px;gap:4px}
+  .dk-deck{--cw:34px;min-height:70px}.dk-deck .dk-pile{transform:translateX(-8px)}.dk-bito{--cw:28px}.dk-bito span{font-size:10px}
+  .dk-field{--cw:44px;gap:10px 18px;min-height:100px}.dk-pair{width:calc(var(--cw) + 14px);height:calc(var(--cw)*1.4 + 12px)}.dk-pair .dk-d{left:14px;top:12px}
+  .dk-status{font-size:12.5px;padding:6px 9px}
+  .dk-hand{--cw:54px;padding-top:12px}.dk-hand .card3d+.card3d{margin-left:min(calc(var(--cw)*-.42),calc((100% - var(--n)*var(--cw)) / (var(--n) - 1)))}
+  .dk-btns .btn{flex:1}
+}

@@ -266,3 +266,27 @@
 
 @media (max-width:600px){.pk-table{aspect-ratio:4/5;min-height:300px;--cw:30px}.pk-table .seat{--cw:30px}.pk-table .seat.me{--cw:46px}.pk-table .pk-center{--cw:38px}}
 @media (max-width:600px){.pk-controls{flex-wrap:wrap}.pk-controls>.btn.primary{flex:1 1 100%;white-space:normal}}
+
+/* ===== Таблица комбинаций покера ===== */
+.pk-side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.pk-combos{display:flex;flex-direction:column;gap:4px}
+.pkc{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;padding:6px 9px;border-radius:9px;background:rgba(255,255,255,.03);border:1px solid transparent;transition:background .25s,border-color .25s,box-shadow .25s;position:relative}
+.pkc b{font-size:13px;font-weight:700;color:#dfe5f5}
+.pkc span{display:flex;gap:2px}
+.pkc span i{font-style:normal;font-size:10.5px;font-weight:700;background:#f4f1ea;color:#15171f;border-radius:3px;padding:1px 3px;line-height:1.2}
+.pkc span i.r{color:#c8102e}
+.pkc em{grid-column:1/-1;font-style:normal;font-size:11px;color:var(--gold);display:none}
+.pkc.tbl{border-color:rgba(120,200,255,.55);background:rgba(80,160,255,.08)}
+.pkc.tbl em{display:block;color:#8fd0ff}
+.pkc.me{border-color:var(--gold);background:linear-gradient(90deg,rgba(245,197,66,.28),rgba(245,197,66,.06));box-shadow:0 0 16px rgba(245,197,66,.3)}
+.pkc.me b{color:var(--gold)}.pkc.me em{display:block;color:var(--gold)}
+.pkc.flash{animation:pkcFlash .9s ease}
+@keyframes pkcFlash{0%{transform:scale(1)}30%{transform:scale(1.04);box-shadow:0 0 26px rgba(245,197,66,.7)}100%{transform:scale(1)}}
+.olpk-wrap{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:14px;align-items:start}
+.olpk-main{min-width:0}
+.pk-cpanel h4{margin:0 0 8px}
+@media (max-width:1100px){.olpk-wrap{grid-template-columns:1fr}}
+@media (max-width:900px){
+  .pk-combos{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+  .pkc{padding:5px 7px;grid-template-columns:1fr}.pkc span{display:none}.pkc b{font-size:12px}
+}
