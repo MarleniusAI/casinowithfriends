@@ -312,3 +312,20 @@
 .tour-solo{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:30px 16px}.tour-solo .row{flex-wrap:wrap;gap:6px}
 @media (max-width:600px){.tour-bar{margin:0 10px 6px;font-size:13px;gap:8px;padding:6px 10px}.tour-bar .tb-l{display:none}}
 .profbtn{background:linear-gradient(#5b7cff,#3346c9)!important;border-color:#3346c9!important}
+/* ===== Цветные кнопки блэкджека: Ещё — зелёная, Хватит — красная, Удвоить — жёлтая, Сплит — синяя ===== */
+.btn.bjc-hit{background:linear-gradient(180deg,#4be38f,#17a85a);color:#04220f;border-color:#17a85a}
+.btn.bjc-stand{background:linear-gradient(180deg,#ff6b6b,#c92a3a);color:#fff;border-color:#c92a3a}
+.btn.bjc-dbl{background:linear-gradient(180deg,#ffe066,#e0a800);color:#2b1d00;border-color:#e0a800}
+.btn.bjc-split{background:linear-gradient(180deg,#5b9dff,#2456c9);color:#fff;border-color:#2456c9}
+.btn.bjc-hit:disabled,.btn.bjc-stand:disabled,.btn.bjc-dbl:disabled,.btn.bjc-split:disabled{filter:grayscale(.75) brightness(.7)}
+
+/* ===== Подсказки к терминам ===== */
+.tip{position:fixed;left:0;top:0;z-index:200;max-width:280px;padding:9px 12px;border-radius:10px;background:#141a2e;border:1px solid rgba(245,197,66,.45);color:#e8ecf8;font-size:13px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.5);pointer-events:none;opacity:0;transition:opacity .15s}
+.tip.on{opacity:1}
+.hotcold,[data-tip]{cursor:help}
+.btn[data-tip],.zone[data-tip]{cursor:pointer}
+
+.dk-empty small{display:block;margin-top:4px;font-size:12px;opacity:.75}
+.dk-trbtn{background:linear-gradient(180deg,#5b9dff,#2456c9)!important;color:#fff!important;border-color:#2456c9!important}
+.dk-rules{margin:-4px 0 8px;color:var(--gold)}
+.dk-hostrow{flex-wrap:wrap;gap:6px}

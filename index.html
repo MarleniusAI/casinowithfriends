@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lucky Virtual Casino</title>
-<link rel="stylesheet" href="css/style.css?v=13">
-<link rel="stylesheet" href="css/extra.css?v=13">
-<link rel="stylesheet" href="css/durak.css?v=13">
+<link rel="stylesheet" href="css/style.css?v=14">
+<link rel="stylesheet" href="css/extra.css?v=14">
+<link rel="stylesheet" href="css/durak.css?v=14">
 </head>
 <body>
 <header>
@@ -80,10 +80,10 @@
     <div data-betbox="bj"></div>
     <button class="btn primary lg" id="bj-deal">Раздать</button>
     <div class="row hide" id="bj-act">
-      <button class="btn lg" id="bj-hit">Ещё</button>
-      <button class="btn lg" id="bj-stand">Хватит</button>
-      <button class="btn lg" id="bj-double">Удвоить</button>
-      <button class="btn lg" id="bj-split">Сплит</button>
+      <button class="btn lg bjc-hit" id="bj-hit" data-tip="Взять ещё одну карту. Больше 21 — перебор и проигрыш.">Ещё</button>
+      <button class="btn lg bjc-stand" id="bj-stand" data-tip="Больше не брать карт. Дальше играет дилер.">Хватит</button>
+      <button class="btn lg bjc-dbl" id="bj-double">Удвоить</button>
+      <button class="btn lg bjc-split" id="bj-split">Сплит</button>
     </div>
     <div class="row hide" id="bj-ins"><b>У дилера туз. Страховка?</b><button class="btn primary" id="bj-ins-yes">Да (½ ставки)</button><button class="btn" id="bj-ins-no">Нет</button></div>
   </div>
@@ -137,6 +137,8 @@
   <div class="panel dk-setup" id="dk-setup">
     <div class="sub">Соперников за столом</div><div class="seg" id="dk-opp"></div>
     <div class="sub">Ставка</div><div class="seg" id="dk-stake"></div>
+    <div class="sub">Вариант</div><div class="seg" id="dk-var"><button data-v="podk" class="on" data-tip="Атакующие подкидывают карты того же достоинства, что уже на столе.">Подкидной</button><button data-v="perev" data-tip="Отбивающийся может перевести атаку на следующего игрока, положив карту того же достоинства.">Переводной</button></div>
+    <div class="sub">Колода</div><div class="seg" id="dk-deckn"><button data-n="36" class="on" data-tip="Карты от шестёрки до туза.">36 карт</button><button data-n="52" data-tip="Полная колода от двойки до туза — партия длиннее.">52 карты</button></div>
     <p class="sub" id="dk-payinfo"></p>
     <button class="btn primary lg" id="dk-start">Сдать карты</button>
   </div>
@@ -191,9 +193,9 @@
         </div>
         <div class="banner" id="bc-msg"></div>
         <div class="bc-zones" id="bc-zones">
-          <div class="zone zp" data-k="P"><b>ИГРОК</b><small>1 : 1</small></div>
-          <div class="zone zt" data-k="T"><b>НИЧЬЯ</b><small>8 : 1</small></div>
-          <div class="zone zb" data-k="B"><b>БАНКИР</b><small>0,95 : 1</small></div>
+          <div class="zone zp" data-k="P" data-tip="Ставка на руку Игрока. Выигрыш 1:1."><b>ИГРОК</b><small>1 : 1</small></div>
+          <div class="zone zt" data-k="T" data-tip="Ставка на то, что у Игрока и Банкира будет поровну очков. Редко, зато платит 8:1."><b>НИЧЬЯ</b><small>8 : 1</small></div>
+          <div class="zone zb" data-k="B" data-tip="Ставка на руку Банкира. Выигрывает чуть чаще, поэтому платит 0,95:1 (комиссия 5%)."><b>БАНКИР</b><small>0,95 : 1</small></div>
         </div>
       </div>
       <div class="controls">
@@ -424,29 +426,30 @@
 
 <div class="bigwin" id="bigwin"><div class="bw-rays"></div><div class="bw-in"><div class="bw-title" id="bw-title">БОЛЬШОЙ ВЫИГРЫШ</div><div class="bw-amt" id="bw-amt">0</div><div class="bw-sub" id="bw-sub"></div></div></div>
 
-<script src="js/core.js?v=13"></script>
-<script src="js/voice-clips.js?v=13"></script>
-<script src="js/dealer.js?v=13"></script>
-<script src="js/roulette.js?v=13"></script>
-<script src="js/blackjack.js?v=13"></script>
-<script src="js/holdem.js?v=13"></script>
-<script src="js/baccarat.js?v=13"></script>
-<script src="js/slots.js?v=13"></script>
-<script src="js/poker.js?v=13"></script>
-<script src="js/wheel.js?v=13"></script>
-<script src="js/keno.js?v=13"></script>
-<script src="js/lotto.js?v=13"></script>
-<script src="js/crash.js?v=13"></script>
-<script src="js/mines.js?v=13"></script>
-<script src="js/dice.js?v=13"></script>
-<script src="js/durak-core.js?v=13"></script>
-<script src="js/durak.js?v=13"></script>
-<script src="js/online.js?v=13"></script>
-<script src="js/ol-holdem.js?v=13"></script>
-<script src="js/ol-blackjack.js?v=13"></script>
-<script src="js/ol-roulette.js?v=13"></script>
-<script src="js/ol-durak.js?v=13"></script>
-<script src="js/cashier.js?v=13"></script>
-<script src="js/app.js?v=13"></script>
+<script src="js/core.js?v=14"></script>
+<script src="js/voice-clips.js?v=14"></script>
+<script src="js/dealer.js?v=14"></script>
+<script src="js/roulette.js?v=14"></script>
+<script src="js/blackjack.js?v=14"></script>
+<script src="js/holdem.js?v=14"></script>
+<script src="js/baccarat.js?v=14"></script>
+<script src="js/slots.js?v=14"></script>
+<script src="js/poker.js?v=14"></script>
+<script src="js/wheel.js?v=14"></script>
+<script src="js/keno.js?v=14"></script>
+<script src="js/lotto.js?v=14"></script>
+<script src="js/crash.js?v=14"></script>
+<script src="js/mines.js?v=14"></script>
+<script src="js/dice.js?v=14"></script>
+<script src="js/durak-core.js?v=14"></script>
+<script src="js/durak.js?v=14"></script>
+<script src="js/online.js?v=14"></script>
+<script src="js/ol-holdem.js?v=14"></script>
+<script src="js/ol-blackjack.js?v=14"></script>
+<script src="js/ol-roulette.js?v=14"></script>
+<script src="js/ol-durak.js?v=14"></script>
+<script src="js/cashier.js?v=14"></script>
+<script src="js/app.js?v=14"></script>
+<script src="js/tips.js?v=14"></script>
 </body>
 </html>

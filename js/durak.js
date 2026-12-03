@@ -3,17 +3,20 @@
    Дурак теряет ставку, остальные делят её между собой.
    ========================================================= */
 (()=>{
-const STK=[0,100,500,1000,5000];let opp=1,stake=100,g=null,gen=0,bt=null;
+const STK=[0,100,500,1000,5000];let opp=1,stake=100,vr=S.dkVar||'podk',dn=S.dkDeck||36,g=null,gen=0,bt=null;
 const view=new DURAK.View($('#dk-box'),{act:m=>{if(!g||g.over)return;if(g.apply('me',m))after()}});
 $('#dk-opp').innerHTML=[1,2,3].map(n=>`<button data-o="${n}"${n===opp?' class="on"':''}>${n}</button>`).join('');
 $('#dk-stake').innerHTML=STK.map(s=>`<button data-s="${s}"${s===stake?' class="on"':''}>${s?fmt(s):'На интерес'}</button>`).join('');
 const info=()=>{$('#dk-payinfo').innerHTML=stake?`Не останетесь дураком — получите <b>${fmt(stake+Math.floor(stake/opp))}</b> (ставка ${fmt(stake)}). Останетесь — ставка сгорит.`:'Игра без фишек, просто на интерес.'};
 $('#dk-opp').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;opp=+b.dataset.o;$$('#dk-opp button').forEach(x=>x.classList.toggle('on',x===b));info();SFX.click()};
 $('#dk-stake').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;stake=+b.dataset.s;$$('#dk-stake button').forEach(x=>x.classList.toggle('on',x===b));info();SFX.click()};
+const segSet=(id,attr,val)=>$$('#'+id+' button').forEach(x=>x.classList.toggle('on',x.dataset[attr]===String(val)));segSet('dk-var','v',vr);segSet('dk-deckn','n',dn);
+$('#dk-var').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;vr=S.dkVar=b.dataset.v;save();segSet('dk-var','v',vr);SFX.click()};
+$('#dk-deckn').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;dn=S.dkDeck=+b.dataset.n;save();segSet('dk-deckn','n',dn);SFX.click()};
 info();
 function start(){if(stake&&!canBet(stake))return;if(stake)take(stake);gen++;clearTimeout(bt);
   const bots=shuffle(PKX.BOTS.slice()).slice(0,opp);
-  g=new DURAK.Game([{id:'me',name:'Вы'},...bots.map((b,i)=>({id:'b'+i,name:b.n,av:b.av,bot:true}))]);
+  g=new DURAK.Game([{id:'me',name:'Вы'},...bots.map((b,i)=>({id:'b'+i,name:b.n,av:b.av,bot:true}))],{deck:dn,tr:vr==='perev'});
   $('#dk-setup').classList.add('hide');$('#dk-box').classList.remove('hide');SFX.shuffle&&SFX.shuffle();
   render(true);const f=g.ps[g.att];
   toast(g.firstTrump?`${f.id==='me'?'Вы ходите':'Первым ходит '+f.name} — младший козырь ${g.firstTrump.r}${g.firstTrump.s}`:`Первым ходит ${f.name}`);loop()}

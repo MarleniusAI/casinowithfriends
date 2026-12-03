@@ -1,22 +1,26 @@
 /* =========================================================
-   ДУРАК ПОДКИДНОЙ — общий движок для игры с ИИ и онлайн.
-   36 карт (6–туз), козырь — нижняя карта колоды. Подкидывать
+   ДУРАК (подкидной или переводной) — общий движок для игры с ИИ и онлайн.
+   36 карт (6–туз) или 52 (2–туз). В переводном отбивающийся может положить карту
+   того же достоинства и перевести атаку на следующего игрока.
+   козырь — нижняя карта колоды. Подкидывать
    могут все, кроме отбивающегося, не больше 6 карт за ход и не
    больше, чем карт было у отбивающегося. Кто остался с картами — дурак.
    ========================================================= */
 const DURAK=(()=>{
-const DR=['6','7','8','9','10','J','Q','K','A'];
-const dv=c=>DR.indexOf(c.r);
+const DR=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+const dv=c=>DR.indexOf(c.r)-4;   // шестёрка = 0, двойка = −4
 const same=(a,b)=>!!a&&!!b&&a.r===b.r&&a.s===b.s;
 const SUIT_NAME={'♠':'пики','♥':'черви','♦':'бубны','♣':'трефы'};
-function deck36(){const d=[];for(const s of SUITS)for(const r of DR)d.push({r,s});return shuffle(d)}
+function deckN(n){const d=[];for(const s of SUITS)for(const r of (n===52?DR:DR.slice(4)))d.push({r,s});return shuffle(d)}
+const VAR_NAME={podk:'подкидной',perev:'переводной'};
+const rulesText=o=>`${o.tr?'Переводной':'Подкидной'} · ${o.deck===52?"52 карты":"36 карт"}`;
 const beats=(d,a,tr)=>d.s===a.s?dv(d)>dv(a):d.s===tr&&a.s!==tr;
 const cost=(c,tr)=>(c.s===tr?100:0)+dv(c);
 
 class Game{
-  constructor(players){
+  constructor(players,opt={}){this.opt={deck:opt.deck===52?52:36,tr:!!opt.tr};
     this.ps=players.map(p=>Object.assign({},p,{hand:[],out:false}));
-    this.deck=deck36();this.trumpCard=this.deck[0];this.trump=this.trumpCard.s;
+    this.deck=deckN(this.opt.deck);this.trumpCard=this.deck[0];this.trump=this.trumpCard.s;
     for(let k=0;k<6;k++)for(const p of this.ps)p.hand.push(this.deck.pop());
     let best=-1,bv=99;this.ps.forEach((p,i)=>p.hand.forEach(c=>{if(c.s===this.trump&&dv(c)<bv){bv=dv(c);best=i}}));
     this.firstTrump=best>=0?this.ps[best].hand.find(c=>c.s===this.trump&&dv(c)===bv):null;
@@ -33,11 +37,17 @@ class Game{
     if(!this.taking&&this.undef()+1>this.ps[this.def].hand.length)return false;
     return this.ranks().has(c.r)}
   canAny(i){return this.ps[i].hand.some(c=>this.canAttack(i,c))}
+  /* перевод: пока ни одна карта не отбита, отбивающийся кладёт карту того же достоинства — атака уходит дальше */
+  canTransfer(i,c){if(!this.opt.tr||this.over||i!==this.def||this.taking||!this.table.length)return false;const p=this.ps[i];
+    if(!p.hand.some(h=>same(h,c))||this.table.some(t=>t.d||t.a.r!==c.r))return false;
+    const nd=this.next(i);return nd!==i&&this.ps[nd].hand.length>=this.table.length+1}
   /* ход: {a:'attack',c} | {a:'defend',ti,c} | {a:'take'} | {a:'pass'} */
   apply(pid,m){const i=this.idx(pid);if(i<0||this.over||!m)return false;const p=this.ps[i];
     if(m.a==='attack'){if(!this.canAttack(i,m.c))return false;p.hand=p.hand.filter(h=>!same(h,m.c));this.table.push({a:m.c,d:null,by:i});this.passed.clear()}
     else if(m.a==='defend'){const t=this.table[m.ti];if(i!==this.def||this.taking||!t||t.d||!p.hand.some(h=>same(h,m.c))||!beats(m.c,t.a,this.trump))return false;
       p.hand=p.hand.filter(h=>!same(h,m.c));t.d=m.c;this.passed.clear()}
+    else if(m.a==='transfer'){if(!this.canTransfer(i,m.c))return false;p.hand=p.hand.filter(h=>!same(h,m.c));this.table.push({a:m.c,d:null,by:i});
+      this.att=i;this.def=this.next(i);this.limit=Math.min(6,this.table.length+this.ps[this.def].hand.length);this.passed.clear();this.lastTr={by:p.id,to:this.ps[this.def].id}}
     else if(m.a==='take'){if(i!==this.def||this.taking||!this.undef())return false;this.taking=true;this.passed.clear()}
     else if(m.a==='pass'){if(i===this.def||p.out||!this.table.length||this.passed.has(i))return false;this.passed.add(i)}
     else return false;
@@ -59,7 +69,7 @@ class Game{
     let nx;if(took)nx=this.next(this.def);else nx=D.out?this.next(this.def):this.def;
     this.newRound(nx);return this.lastRes}
   view(pid){const me=this.idx(pid);
-    return{seq:this.seq,me,trump:this.trump,trumpCard:this.trumpCard,deck:this.deck.length,discard:this.discard,att:this.att,def:this.def,taking:this.taking,limit:this.limit,
+    return{seq:this.seq,me,tr:this.opt.tr,dn:this.opt.deck,ctr:me>=0&&this.opt.tr?this.ps[me].hand.filter(c=>this.canTransfer(me,c)):[],trump:this.trump,trumpCard:this.trumpCard,deck:this.deck.length,discard:this.discard,att:this.att,def:this.def,taking:this.taking,limit:this.limit,
       over:this.over,durak:this.durak,last:this.lastRes,table:this.table.map(t=>({a:t.a,d:t.d})),hand:me>=0?this.ps[me].hand.slice():[],
       can:me>=0?this.ps[me].hand.filter(c=>this.canAttack(me,c)):[],
       players:this.ps.map((p,i)=>({id:p.id,name:p.name,av:p.av||'',col:p.col||'',bot:!!p.bot,n:p.hand.length,out:p.out,passed:this.passed.has(i)}))}}
@@ -68,8 +78,10 @@ class Game{
 /* ---------- ИИ ---------- */
 function bot(g,i){if(g.over)return null;const p=g.ps[i],tr=g.trump;if(!p||p.out)return null;
   if(i===g.def){if(g.taking)return null;const ti=g.table.findIndex(t=>!t.d);if(ti<0)return null;const a=g.table[ti].a;
+    const trs=p.hand.filter(c=>g.canTransfer(i,c)).sort((x,y)=>cost(x,tr)-cost(y,tr));
+    if(trs.length&&(trs[0].s!==tr||!g.deck.length))return{a:'transfer',c:trs[0]};
     const opts=p.hand.filter(c=>beats(c,a,tr)).sort((x,y)=>cost(x,tr)-cost(y,tr));
-    if(!opts.length)return{a:'take'};const c=opts[0];
+    if(!opts.length)return trs.length?{a:'transfer',c:trs[0]}:{a:'take'};const c=opts[0];
     // не тратить старшие козыри в начале партии на мелочь
     if(c.s===tr&&dv(c)>=6&&g.deck.length>8&&a.s!==tr&&dv(a)<5&&g.table.length<3)return{a:'take'};
     return{a:'defend',ti,c}}
@@ -90,9 +102,10 @@ class View{
       <div class="dk-mid"><div class="dk-deck"><div class="dk-trump"></div><div class="dk-pile"></div><b class="dk-dn"></b></div>
         <div class="dk-field"></div><div class="dk-bito"><div class="dk-pile"></div><span></span></div></div>
       <div class="dk-status"></div><div class="dk-over hide"><div class="mbox"><h3></h3><p></p><div class="dk-overbtns"></div></div></div></div>
-      <div class="dk-me"><div class="dk-myname"></div><div class="dk-hand"></div><div class="dk-btns"><button class="btn lg primary hide" data-dk="pass"></button><button class="btn lg hide" data-dk="take">Беру</button></div></div>`;
+      <div class="dk-me"><div class="dk-myname"></div><div class="dk-hand"></div><div class="dk-btns"><button class="btn lg primary hide" data-dk="pass"></button><button class="btn lg hide dk-trbtn" data-dkt="1">➡ Перевести</button><button class="btn lg hide" data-dk="take">Беру</button></div></div>`;
     $$('.dk-pile',box).forEach(x=>x.append(makeCard(null,true)));
     box.addEventListener('click',e=>{const b=e.target.closest('[data-dk]');if(b&&!b.disabled){SFX.click();this.h.act({a:b.dataset.dk})}
+      if(e.target.closest('[data-dkt]')&&this.sel){const c=this.sel;this.sel=null;SFX.card();this.h.act({a:'transfer',c});return}
       const hc=e.target.closest('.dk-hand .card3d');if(hc)this.clickHand(+hc.dataset.i);
       const tc=e.target.closest('.dk-pair');if(tc&&this.sel)this.clickTarget(+tc.dataset.i)})}
   key(c){return c.r+c.s}
@@ -101,7 +114,10 @@ class View{
   targets(c){const v=this.v;return v.table.map((t,i)=>!t.d&&beats(c,t.a,v.trump)?i:-1).filter(i=>i>=0)}
   clickHand(i){const v=this.v,c=this.hand[i];if(!v||!c||v.over)return;const r=this.role(v);
     if(r==='att'){if(v.can.some(x=>same(x,c))){SFX.card();this.h.act({a:'attack',c})}else{toast(v.table.length?'Подкинуть можно только карту того же достоинства, что на столе':v.me===v.att?'Сейчас нельзя':'Сейчас ходит другой игрок');}return}
-    if(r==='def'){if(v.taking)return;const ts=this.targets(c);if(!ts.length){toast('Этой картой нечего побить');return}
+    if(r==='def'){if(v.taking)return;const ts=this.targets(c),ct=(v.ctr||[]).some(x=>same(x,c));
+      if(ct&&!ts.length){SFX.card();this.sel=null;this.h.act({a:'transfer',c});return}
+      if(ct){this.sel=c;this.render(v);toast('Выберите карту на столе, чтобы побить, или нажмите «Перевести»');return}
+      if(!ts.length){toast('Этой картой нечего побить');return}
       if(ts.length===1){SFX.card();this.sel=null;this.h.act({a:'defend',ti:ts[0],c});return}
       this.sel=c;this.render(v);toast('Выберите, какую карту бить')}}
   clickTarget(ti){const c=this.sel;this.sel=null;if(this.targets(c).includes(ti)){SFX.card();this.h.act({a:'defend',ti,c})}else this.render(this.v)}
@@ -126,11 +142,11 @@ class View{
     v.table.forEach((t,i)=>{const pr=document.createElement('div');pr.className='dk-pair';pr.dataset.i=i;
       if(this.sel&&!t.d&&beats(this.sel,t.a,tr))pr.classList.add('target');
       pr.append(this.card(t.a,'dk-a'));if(t.d)pr.append(this.card(t.d,'dk-d'));f.append(pr)});
-    if(!v.table.length&&!v.over)f.innerHTML=`<div class="dk-empty">Козырь — ${SUIT_NAME[tr]} ${tr}</div>`}
+    if(!v.table.length&&!v.over)f.innerHTML=`<div class="dk-empty">Козырь — ${SUIT_NAME[tr]} ${tr}<small>${rulesText({tr:v.tr,deck:v.dn||36})}</small></div>`}
     // моя рука
     if(chg('h',[v.hand,v.can,r,v.taking,sk,v.table,v.over])){const H=$('.dk-hand',B);H.innerHTML='';
     const hand=v.hand.slice().sort((a,b)=>(a.s===tr)-(b.s===tr)||SUITS.indexOf(a.s)-SUITS.indexOf(b.s)||dv(a)-dv(b));this.hand=hand;
-    hand.forEach((c,i)=>{let ok=false;if(r==='att')ok=v.can.some(x=>same(x,c));else if(r==='def'&&!v.taking)ok=this.targets(c).length>0;
+    hand.forEach((c,i)=>{let ok=false;if(r==='att')ok=v.can.some(x=>same(x,c));else if(r==='def'&&!v.taking)ok=this.targets(c).length>0||(v.ctr||[]).some(x=>same(x,c));
       const el=this.card(c,(ok?'ok':'')+(this.sel&&same(this.sel,c)?' sel':'')+(c.s===tr?' tr':''));el.dataset.i=i;H.append(el)});
     H.style.setProperty('--n',hand.length)}
     const mp=me>=0?v.players[me]:null;
@@ -140,12 +156,13 @@ class View{
     const canPass=r==='att'&&mp&&!mp.out&&v.table.length>0&&!mp.passed&&v.can.length>0&&!v.over;
     pb.classList.toggle('hide',!canPass);pb.textContent=v.taking?'Хватит, забирай':'Бито';
     tb.classList.toggle('hide',!(r==='def'&&!v.taking&&v.table.some(t=>!t.d)&&!v.over));
+    $('[data-dkt]',B).classList.toggle('hide',!(r==='def'&&this.sel&&(v.ctr||[]).some(x=>same(x,this.sel))));
     // статус
     const P=i=>v.players[i]?v.players[i].name:'';let st='';
     if(v.over)st='Партия окончена';
     else if(r==='watch')st=`${P(v.att)} ходит под ${P(v.def)}`;
     else if(!v.table.length)st=me===v.att?'Ваш ход: положите любую карту':`Ходит ${P(v.att)}`;
-    else if(r==='def')st=v.taking?'Вы забираете карты — соперники могут подкинуть ещё':v.table.some(t=>!t.d)?'Отбейтесь: нажмите на свою карту (старше той же масти или козырь) — или «Беру»':'Вы отбились — ждём, подкинут ли ещё';
+    else if(r==='def')st=v.taking?'Вы забираете карты — соперники могут подкинуть ещё':v.table.some(t=>!t.d)?(v.ctr&&v.ctr.length?'Отбейтесь или переведите картой того же достоинства — или «Беру»':'Отбейтесь: нажмите на свою карту (старше той же масти или козырь) — или «Беру»'):'Вы отбились — ждём, подкинут ли ещё';
     else st=v.taking?`${P(v.def)} забирает — можно подкинуть ещё`:canPass?'Можно подкинуть карту того же достоинства или нажать «Бито»':`${P(v.def)} отбивается`;
     if(extra.timer)st+=' · '+extra.timer;
     $('.dk-status',B).textContent=st;
@@ -156,4 +173,4 @@ class View{
       $('p',ov).innerHTML=extra.overText||'';$('.dk-overbtns',ov).innerHTML=extra.overBtns||''}}
 }
 const OL_ESC=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-return{Game,bot,auto,View,beats,same,dv,SUIT_NAME}})();
+return{Game,bot,auto,View,beats,same,dv,SUIT_NAME,VAR_NAME,rulesText}})();

@@ -3,7 +3,7 @@
 (()=>{
 const STK=[0,100,500,1000,5000],TURN_MS=30000,MAX=6;
 class Server{
-  constructor(api){this.api=api;this.seats=[];this.stake=100;this.phase='lobby';this.ready=new Set();this.g=null;this.dead=false;this.nb=0;this.res=null;api.sync()}
+  constructor(api){this.api=api;this.seats=[];this.stake=100;this.vr='podk';this.dn=36;this.phase='lobby';this.ready=new Set();this.g=null;this.dead=false;this.nb=0;this.res=null;api.sync()}
   seat(pid){return this.seats.find(s=>s.id===pid)}
   act(pid,m){const a=this.api,P=a.player(pid);if(!P||this.dead)return;const host=!!P.host;
     if(this.phase==='lobby'){
@@ -13,6 +13,7 @@ class Server{
       else if(m.a==='bot'&&host&&this.seats.length<MAX){const used=new Set(this.seats.map(s=>s.name));const b=PKX.BOTS.find(x=>!used.has(x.n));if(b)this.seats.push({id:'bot'+(++this.nb),name:b.n,av:b.av,bot:true})}
       else if(m.a==='unbot'&&host){const i=this.seats.map(s=>!!s.bot).lastIndexOf(true);if(i>=0)this.seats.splice(i,1)}
       else if(m.a==='stake'&&host&&STK.includes(+m.v)&&!(+m.v===0&&a.tour&&a.tour())){this.stake=+m.v;this.ready.clear()}
+      else if(m.a==='rules'&&host){if(m.vr==='podk'||m.vr==='perev')this.vr=m.vr;if(m.dn===36||m.dn===52)this.dn=m.dn;this.ready.clear()}
       else if(m.a==='start'&&host){return this.tryStart(true)}
       a.sync();return}
     if(this.phase==='play'&&m.a==='move'&&this.g&&m.m){const mv=m.m;if(this.g.apply(pid,{a:mv.a,ti:+mv.ti,c:mv.c&&{r:String(mv.c.r),s:String(mv.c.s)}})){if(mv.a!=='pass')a.ev({k:'card'});this.after()}}}
@@ -22,7 +23,7 @@ class Server{
     for(const s of hum)if(a.bal(s.id)<this.stake){a.sys(`У ${s.name} не хватает фишек на ставку — встаёт из-за стола`);this.seats=this.seats.filter(x=>x!==s);this.ready.delete(s.id)}
     if(this.seats.length<2||!this.seats.some(s=>!s.bot)){a.sync();return}
     if(this.stake)for(const s of this.seats)if(!s.bot)a.wallet(s.id,-this.stake);
-    this.g=new DURAK.Game(this.seats.map(s=>({id:s.id,name:s.name,av:s.av||'',col:s.col||'',bot:!!s.bot})));this.phase='play';this.res=null;
+    this.g=new DURAK.Game(this.seats.map(s=>({id:s.id,name:s.name,av:s.av||'',col:s.col||'',bot:!!s.bot})),{deck:this.dn,tr:this.vr==='perev'});this.phase='play';this.res=null;
     const f=this.g.ps[this.g.att],t=this.g.firstTrump;a.ev({k:'start',t:`Козырь — ${DURAK.SUIT_NAME[this.g.trump]}. Первым ходит ${f.name}`+(t?` (младший козырь ${t.r}${t.s})`:'')});this.after()}
   after(){this.api.sync();this.loop()}
   loop(){clearTimeout(this.bt);clearTimeout(this.ht);const g=this.g;if(this.dead||!g||this.phase!=='play')return;if(g.over)return this.end();
@@ -45,7 +46,7 @@ class Server{
     a.ev({k:'end',t:D?`${D.name} остаётся в дураках!`:'Ничья — все вышли одновременно'});
     this.endAt=Date.now()+5000;a.sync();
     this.bt=setTimeout(()=>{if(this.dead)return;this.phase='lobby';this.g=null;this.ready.clear();this.seats=this.seats.filter(s=>s.bot||a.player(s.id));a.sync()},5000)}
-  view(pid){const g=this.g;return{phase:this.phase,stake:this.stake,res:this.res,
+  view(pid){const g=this.g;return{phase:this.phase,stake:this.stake,vr:this.vr,dn:this.dn,res:this.res,
     seats:this.seats.map(s=>({id:s.id,name:s.name,av:s.av||'',col:s.col||'',bot:!!s.bot,ready:this.ready.has(s.id)})),
     g:g?g.view(pid):null,tLeft:this.phase==='play'&&this.tEnd?Math.max(0,this.tEnd-Date.now()):0,endLeft:this.phase==='end'?Math.max(0,this.endAt-Date.now()):0}}
   join(){}
@@ -59,14 +60,16 @@ class Server{
 
 class Client{
   constructor(box,api){this.api=api;this.box=box;
-    box.innerHTML=`<div class="panel dk-lobby" id="odk-lobby"><h3>🎴 Дурак подкидной · стол на 2–6 игроков</h3>
+    box.innerHTML=`<div class="panel dk-lobby" id="odk-lobby"><h3>🎴 Дурак · стол на 2–6 игроков</h3><div class="sub dk-rules" id="odk-rules"></div>
         <div class="dk-seats" id="odk-seats"></div>
         <p class="sub" id="odk-stakeinfo"></p>
         <div class="row center"><button class="btn primary" id="odk-sit">Сесть за стол</button><button class="btn hide" id="odk-stand">Встать</button><button class="btn green hide" id="odk-ready">Готов</button></div>
-        <div class="row center dk-hostrow" id="odk-host"><span class="sub">Хост · ставка:</span><div class="seg" id="odk-stakes"></div><button class="btn sm" id="odk-bot">+ Бот</button><button class="btn sm" id="odk-unbot">− Бот</button><button class="btn sm primary" id="odk-go">Начать</button></div></div>
+        <div class="row center dk-hostrow" id="odk-host"><span class="sub">Хост · ставка:</span><div class="seg" id="odk-stakes"></div><div class="seg" id="odk-var"><button data-vr="podk">Подкидной</button><button data-vr="perev">Переводной</button></div><div class="seg" id="odk-dn"><button data-dn="36">36</button><button data-dn="52">52</button></div><button class="btn sm" id="odk-bot">+ Бот</button><button class="btn sm" id="odk-unbot">− Бот</button><button class="btn sm primary" id="odk-go">Начать</button></div></div>
       <div id="odk-game" class="hide"></div><div class="dk-timer" id="odk-timer"></div>`;
     this.view=new DURAK.View($('#odk-game',box),{act:m=>api.send({a:'move',m})});
     $('#odk-stakes',box).innerHTML=STK.map(s=>`<button data-st="${s}">${s?fmt(s):'0'}</button>`).join('');
+    $('#odk-var',box).onclick=e=>{const b=e.target.closest('[data-vr]');if(b)api.send({a:'rules',vr:b.dataset.vr})};
+    $('#odk-dn',box).onclick=e=>{const b=e.target.closest('[data-dn]');if(b)api.send({a:'rules',dn:+b.dataset.dn})};
     $('#odk-stakes',box).onclick=e=>{const b=e.target.closest('[data-st]');if(b)api.send({a:'stake',v:+b.dataset.st})};
     $('#odk-sit',box).onclick=()=>{const v=this.v;if(v&&v.stake&&!canBet(v.stake))return;api.send({a:'sit'})};
     $('#odk-stand',box).onclick=()=>api.send({a:'stand'});$('#odk-ready',box).onclick=()=>{const v=this.v;if(v&&v.stake&&!canBet(v.stake))return;api.send({a:'ready'});SFX.click()};
@@ -79,6 +82,7 @@ class Client{
     const lobby=v.phase==='lobby';$('#odk-lobby',B).classList.toggle('hide',!lobby);$('#odk-game',B).classList.toggle('hide',lobby);
     if(lobby){const mine=v.seats.find(s=>s.id===me);
       $('#odk-seats',B).innerHTML=v.seats.length?v.seats.map(s=>`<div class="dk-seat${s.id===me?' me':''}${s.ready||s.bot?' rdy':''}" style="--c:${s.col||'#888'}"><span class="dk-av">${s.av||OL.esc(s.name[0]||'?')}</span><b>${OL.esc(s.name)}</b><i>${s.bot?'бот':s.ready?'готов ✔':'ждём…'}</i></div>`).join(''):'<div class="sub">За столом пока никого. Нажмите «Сесть за стол».</div>';
+      $('#odk-rules',B).textContent='Правила: '+DURAK.rulesText({tr:v.vr==='perev',deck:v.dn||36});$$('#odk-var button',B).forEach(b=>b.classList.toggle('on',b.dataset.vr===v.vr));$$('#odk-dn button',B).forEach(b=>b.classList.toggle('on',+b.dataset.dn===v.dn));
       $('#odk-stakeinfo',B).innerHTML=v.stake?`Ставка <b>${fmt(v.stake)}</b>. Кто останется дураком — отдаёт ставку, остальные делят банк поровну.`:'Игра без ставки — на интерес.';
       $('#odk-sit',B).classList.toggle('hide',!!mine);$('#odk-sit',B).disabled=v.seats.length>=MAX;$('#odk-stand',B).classList.toggle('hide',!mine);
       $('#odk-ready',B).classList.toggle('hide',!mine);$('#odk-ready',B).disabled=!!(mine&&mine.ready);$('#odk-ready',B).textContent=mine&&mine.ready?'Готов ✔':'Готов';

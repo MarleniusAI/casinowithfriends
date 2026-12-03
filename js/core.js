@@ -114,7 +114,9 @@ $('#bigwin').onclick=()=>$('#bigwin').classList.remove('on');
 
 /* ======================= Кошелёк ======================= */
 let shownBal=S.bal;
-function renderBal(){S.bal=Math.round(S.bal*100)/100;const from=shownBal,to=S.bal;shownBal=to;const el=$('#bal');if(Math.abs(to-from)<.005||document.hidden){++balTw;el.textContent=fmt(to);return}
+/* фишки, выложенные на поле (рулетка, баккара, колесо), сразу уходят с баланса; при отмене — возвращаются */
+const pendingBets=()=>BetTable.all.reduce((s,t)=>s+(t.lock?0:t.total()),0);
+function renderBal(){S.bal=Math.round(S.bal*100)/100;const from=shownBal,to=Math.round((S.bal-pendingBets())*100)/100;shownBal=to;const el=$('#bal');if(Math.abs(to-from)<.005||document.hidden){++balTw;el.textContent=fmt(to);return}
   restartAnim($('#balbox'),to>from?'up':'down');$('#balbox').classList.remove(to>from?'down':'up');
   const id=++balTw;tween(650,e=>{if(id===balTw)el.textContent=fmt(Math.round(lerp(from,to,e)*100)/100)}).then(()=>{if(id===balTw)el.textContent=fmt(to)})}
 let balTw=0;
@@ -145,20 +147,22 @@ function chipBar(el,def=100){let val=def;el.classList.add('chips');el.innerHTML=
 function chipBadge(v){const c=[...CHIPS].reverse().find(([x])=>x<=v)||CHIPS[0];const s=document.createElement('span');s.className='chipb';s.style.setProperty('--c',c[1]);s.textContent=chipLabel(v);return s}
 function setBadge(el,v){$$(':scope>.chipb:not(.gone):not(.paid)',el).forEach(b=>b.remove());if(v>0)el.append(chipBadge(v))}
 class BetTable{
-  constructor(root,sel,getChip){this.root=root;this.sel=sel;this.getChip=getChip;this.bets={};this.stack=[];this.last=null;this.lock=false;this.onChange=null;
+  constructor(root,sel,getChip){BetTable.all.push(this);this.root=root;this.sel=sel;this.getChip=getChip;this.bets={};this.stack=[];this.last=null;this.lock=false;this.onChange=null;
     root.addEventListener('click',e=>{const z=e.target.closest(sel);if(!z||this.lock)return;this.add(z.dataset.k,this.getChip())});
     root.addEventListener('contextmenu',e=>{const z=e.target.closest(sel);if(!z)return;e.preventDefault();if(!this.lock)this.removeKey(z.dataset.k)})}
   total(){return Object.values(this.bets).reduce((a,b)=>a+b,0)}
-  changed(){this.onChange&&this.onChange()}
-  add(k,v){if(this.total()+v>S.bal+1e-9){toast('Недостаточно фишек');shake($('#balbox'));return}this.bets[k]=(this.bets[k]||0)+v;this.stack.push([k,v]);this.badge(k);SFX.chip();this.changed()}
+  changed(){this.onChange&&this.onChange();renderBal()}
+  add(k,v){if(v>S.bal-pendingBets()+1e-9){toast('Недостаточно фишек');shake($('#balbox'));return}this.bets[k]=(this.bets[k]||0)+v;this.stack.push([k,v]);this.badge(k);SFX.chip();this.changed()}
   removeKey(k){if(!this.bets[k])return;delete this.bets[k];this.stack=this.stack.filter(s=>s[0]!==k);this.badge(k);SFX.click();this.changed()}
   undo(){if(this.lock)return;const s=this.stack.pop();if(!s)return;this.bets[s[0]]-=s[1];if(this.bets[s[0]]<=0)delete this.bets[s[0]];this.badge(s[0]);SFX.click();this.changed()}
   clear(){if(this.lock)return;for(const k in this.bets){const b=this.el(k)?.querySelector('.chipb');if(b){b.classList.add('gone');setTimeout(()=>b.remove(),550)}}this.bets={};this.stack=[];this.changed()}
-  repeat(){if(this.lock||!this.last)return;const t=Object.values(this.last).reduce((a,b)=>a+b,0);if(t>S.bal)return toast('Недостаточно фишек');this.bets={};this.stack=[];$$('.chipb',this.root).forEach(b=>b.remove());for(const[k,v]of Object.entries(this.last)){this.bets[k]=v;this.stack.push([k,v]);this.badge(k)}SFX.chips();this.changed()}
+  repeat(){if(this.lock||!this.last)return;const t=Object.values(this.last).reduce((a,b)=>a+b,0);if(t>S.bal-pendingBets()+this.total()+1e-9)return toast('Недостаточно фишек');this.bets={};this.stack=[];$$('.chipb',this.root).forEach(b=>b.remove());for(const[k,v]of Object.entries(this.last)){this.bets[k]=v;this.stack.push([k,v]);this.badge(k)}SFX.chips();this.changed()}
   el(k){return this.root.querySelector(`${this.sel}[data-k="${k}"]`)}
   badge(k){const e=this.el(k);if(e)setBadge(e,this.bets[k]||0)}
   settle(winKeys){for(const k in this.bets){const b=this.el(k)?.querySelector('.chipb');if(b){b.classList.add(winKeys.has(k)?'paid':'gone');setTimeout(()=>b.remove(),1000)}}this.bets={};this.stack=[];this.changed()}
 }
+
+BetTable.all=[];
 
 /* ======================= Карты ======================= */
 const SUITS=['♠','♥','♦','♣'],RANKS=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];

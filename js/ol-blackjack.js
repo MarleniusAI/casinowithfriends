@@ -61,7 +61,7 @@ class Client{
       <div class="olbj-rule">Блэкджек платит 3 к 2 · дилер стоит на 17 · удвоение на двух картах</div>
       <div class="olbj-spots" id="obj-spots"></div><div class="olbj-st" id="obj-st"></div></div>
       <div class="olbj-ctl" id="obj-bet"><div id="obj-chips"></div><button class="btn primary" id="obj-add">Поставить фишку</button><button class="btn" id="obj-clear">Убрать</button><button class="btn green" id="obj-ready">Готов</button></div>
-      <div class="olbj-ctl hide" id="obj-play"><button class="btn lg green" id="obj-hit">Ещё</button><button class="btn lg primary" id="obj-stand">Хватит</button><button class="btn lg" id="obj-dbl">Удвоить</button></div>`;
+      <div class="olbj-ctl hide" id="obj-play"><button class="btn lg bjc-hit" id="obj-hit" data-tip="Взять ещё одну карту. Больше 21 — перебор и проигрыш.">Ещё</button><button class="btn lg bjc-stand" id="obj-stand" data-tip="Больше не брать карт. Дальше играет дилер.">Хватит</button><button class="btn lg bjc-dbl" id="obj-dbl">Удвоить</button></div>`;
     this.dealer=new Dealer($('#obj-dav',box),DEALERS.blackjack);this.getChip=chipBar($('#obj-chips',box),100);
     $('#obj-add',box).onclick=()=>{const a=this.getChip();if(canBet(a)){api.send({a:'bet',amt:a});SFX.chip()}};
     $('#obj-clear',box).onclick=()=>api.send({a:'clear'});$('#obj-ready',box).onclick=()=>{api.send({a:'ready'});SFX.click()};
