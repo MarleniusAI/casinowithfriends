@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lucky Virtual Casino</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/extra.css">
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="logo" data-go="lobby">LUCKY<span>VIRTUAL</span></div>
+    <div class="spacer"></div>
+    <div class="bal" id="balbox"><span class="coin"></span><span id="bal">0</span></div>
+    <button class="btn sm cashbtn" id="cash-btn">💳 Касса</button>
+    <button class="btn sm" id="bonus-btn">🎁 Бонусы<i class="dot hide" id="bonus-dot"></i></button>
+    <button class="btn sm" id="snd-btn" title="Звук">🔊</button>
+    <button class="btn sm" id="voice-btn" title="Голос дилеров">🗣️</button>
+  </div>
+  <nav id="nav"></nav>
+</header>
+
+<main>
+<!-- ЛОББИ -->
+<section class="page on" id="p-lobby">
+  <div class="hero">
+    <div class="hero-txt">
+      <div class="eyebrow">Симулятор онлайн-казино</div>
+      <h1>Играйте без риска.<br><span>Шансы как в настоящем казино.</span></h1>
+      <p>Все фишки виртуальные: их нельзя купить или вывести. Честный криптографический генератор случайных чисел, реальные правила, выплаты и встроенное преимущество казино.</p>
+      <div class="row"><button class="btn primary lg" data-go="roulette">Сыграть в рулетку</button><button class="btn lg" id="hero-bonus">🎁 Ежедневный бонус</button></div>
+    </div>
+    <div class="hero-art"><span class="fl" style="left:8%;top:18%">🎰</span><span class="fl" style="left:52%;top:8%;animation-delay:-2s">🃏</span><span class="fl" style="left:30%;top:56%;animation-delay:-4s">🎲</span><span class="fl" style="left:70%;top:52%;animation-delay:-1s">💎</span></div>
+  </div>
+  <h3 class="sec">Все игры</h3>
+  <div class="grid" id="lobby-grid"></div>
+</section>
+
+<!-- РУЛЕТКА -->
+<section class="page" id="p-roulette">
+  <div class="ghead"><h2>🎡 Европейская рулетка</h2><p class="sub">37 ячеек (0–36). Число 35:1, дюжины и колонки 2:1, равные шансы 1:1. Правый клик по полю снимает ставку. Преимущество казино 2,7%.</p></div>
+  <div class="rl-wrap">
+    <div>
+      <div class="wheel-box"><canvas id="rl-wheel" width="720" height="720"></canvas></div>
+      <div class="rl-result" id="rl-result">Делайте ставки</div>
+      <div class="panel rl-stats" id="rl-stats"></div>
+    </div>
+    <div class="felt">
+      <div class="dealer-row" id="rl-dealer"></div>
+      <div id="rl-chips"></div>
+      <div class="board-scroll"><div class="rl-board" id="rl-board"></div></div>
+      <div class="controls">
+        <button class="btn" id="rl-undo">↶ Отменить</button>
+        <button class="btn" id="rl-clear">Очистить</button>
+        <button class="btn" id="rl-repeat">Повторить</button>
+        <button class="btn primary lg" id="rl-spin">Крутить</button>
+        <span class="tot">Ставка: <b id="rl-total">0</b></span>
+      </div>
+      <div class="last" id="rl-last"></div>
+    </div>
+  </div>
+</section>
+
+<!-- БЛЭКДЖЕК -->
+<section class="page" id="p-blackjack">
+  <div class="ghead"><h2>🃏 Блэкджек</h2><p class="sub">6 колод, перетасовка после отрезной карты. Дилер стоит на всех 17, блэкджек платит 3:2, страховка 2:1. Удвоение на любые 2 карты, сплит до 4 рук (тузы получают по одной карте).</p></div>
+  <div class="felt table">
+    <div class="dealer-top" id="bj-dealer-av"></div>
+    <div class="shoe" id="bj-shoe"><div class="shoe-meter"><i id="bj-meter"></i></div></div>
+    <div class="tlabel center">ДИЛЕР <span class="score" id="bj-dtot"></span></div>
+    <div class="cards fan" id="bj-dealer"></div>
+    <div class="arc">БЛЭКДЖЕК ПЛАТИТ 3 К 2 · ДИЛЕР СТОИТ НА 17 · СТРАХОВКА 2 К 1</div>
+    <div class="bj-hands" id="bj-hands"></div>
+    <div class="banner" id="bj-msg"></div>
+  </div>
+  <div class="controls center">
+    <div data-betbox="bj"></div>
+    <button class="btn primary lg" id="bj-deal">Раздать</button>
+    <div class="row hide" id="bj-act">
+      <button class="btn lg" id="bj-hit">Ещё</button>
+      <button class="btn lg" id="bj-stand">Хватит</button>
+      <button class="btn lg" id="bj-double">Удвоить</button>
+      <button class="btn lg" id="bj-split">Сплит</button>
+    </div>
+    <div class="row hide" id="bj-ins"><b>У дилера туз. Страховка?</b><button class="btn primary" id="bj-ins-yes">Да (½ ставки)</button><button class="btn" id="bj-ins-no">Нет</button></div>
+  </div>
+</section>
+
+<!-- ХОЛДЕМ -->
+<section class="page" id="p-holdem">
+  <div class="ghead"><h2>♠️ Техасский холдем</h2><p class="sub">No-Limit, 5 мест: вы и 4 ИИ-соперника с разным стилем игры (тайтовый, агрессивный, блефующий). Раздаёт живой дилер, рейк 5% (не более 3 ББ) только если открыт флоп.</p></div>
+  <div class="pk-wrap">
+    <div>
+      <div class="pk-table" id="pk-table">
+        <div class="pk-felt"></div>
+        <div class="pk-dealer" id="pk-dealer"></div>
+        <div class="pk-center">
+          <div class="pk-pot" id="pk-pot"><i class="coin"></i>Банк: <span id="pk-potv">0</span></div>
+          <div class="cards pk-board" id="pk-board"></div>
+          <div class="pk-info" id="pk-info"></div>
+        </div>
+        <div class="dbtn" id="pk-btn">D</div>
+        <div class="pk-buyin" id="pk-buyin"><div class="mbox">
+          <h3>Сесть за стол</h3>
+          <div class="sub">Блайнды</div>
+          <div class="seg" id="pk-stakes"></div>
+          <div class="sub">Бай-ин: <b id="pk-buyv">0</b></div>
+          <input type="range" id="pk-buy">
+          <div class="row center"><button class="btn primary lg" id="pk-sit">Сесть за стол</button><button class="btn hide" id="pk-cancel">Отмена</button></div>
+        </div></div>
+      </div>
+      <div class="pk-controls hide" id="pk-acts">
+        <button class="btn lg" id="pk-fold">Пас</button>
+        <button class="btn lg green" id="pk-call">Чек</button>
+        <div class="raisebox"><button class="btn sm" data-pr="0.5">½ банка</button><button class="btn sm" data-pr="1">Банк</button><button class="btn sm" data-pr="all">Олл-ин</button><input type="range" id="pk-raise"></div>
+        <button class="btn lg primary" id="pk-raise-btn">Рейз</button>
+      </div>
+      <div class="pk-controls" id="pk-between">
+        <button class="btn primary" id="pk-next">Следующая раздача</button>
+        <label class="chk"><input type="checkbox" id="pk-auto" checked> Авто-раздача</label>
+        <label class="chk"><input type="checkbox" id="pk-hint" checked> Подсказки</label>
+        <button class="btn" id="pk-rebuy">Докупить</button>
+        <button class="btn" id="pk-leave">Встать из-за стола</button>
+      </div>
+    </div>
+    <div class="panel"><h3 style="margin-top:0">Ход игры</h3><div class="pk-log" id="pk-log"></div></div>
+  </div>
+</section>
+
+<!-- ОНЛАЙН -->
+<section class="page" id="p-online">
+  <div class="ghead"><h2>🌐 Онлайн с друзьями</h2><p class="sub">Играйте вместе за одним столом: холдем, блэкджек и рулетка. Соединение напрямую между браузерами (P2P). Войти можно только по коду комнаты <b>и</b> паролю — или с вашего личного разрешения. Каждый играет своими фишками.</p></div>
+  <div id="ol-connect">
+    <div class="panel ol-namebox"><label class="lbl" for="ol-name">Ваше имя за столом</label><input class="inp" id="ol-name" maxlength="16"></div>
+    <div class="ol-connect">
+      <div class="panel"><h3>🏠 Создать комнату</h3>
+        <div class="lbl">Как пускать друзей</div>
+        <div class="seg" id="ol-mode"><button data-m="pass" class="on">🔑 По паролю</button><button data-m="ask">🔔 С моего разрешения</button></div>
+        <input class="inp" id="ol-pass" placeholder="Придумайте пароль" maxlength="24" autocomplete="off">
+        <p class="sub" id="ol-mode-note">Войти смогут только те, кто знает код и пароль.</p>
+        <button class="btn primary lg" id="ol-create">Создать комнату</button></div>
+      <div class="panel"><h3>🚪 Войти к другу</h3>
+        <input class="inp ol-codein" id="ol-code" placeholder="КОД" maxlength="6" autocomplete="off">
+        <input class="inp" id="ol-jpass" placeholder="Пароль (если комната по паролю)" maxlength="24" autocomplete="off">
+        <p class="sub">Код и пароль вам сообщит хост комнаты.</p>
+        <button class="btn green lg" id="ol-join">Подключиться</button></div>
+    </div>
+    <div class="ol-status" id="ol-status"></div>
+  </div>
+  <div id="ol-room" class="hide">
+    <div class="ol-bar"><span>Комната</span><b class="ol-code" id="ol-codev"></b><input class="inp ol-link" id="ol-link" readonly onclick="this.select()"><button class="btn sm primary" id="ol-copy">📨 Пригласить друга</button><span class="sub" id="ol-modev"></span><button class="btn sm" id="ol-leave">Покинуть комнату</button></div>
+    <div class="ol-grid">
+      <div class="ol-game" id="ol-game"></div>
+      <aside class="ol-side">
+        <div class="panel"><h3>Игроки <span class="sub" id="ol-cnt"></span></h3><div id="ol-reqs"></div><div id="ol-players"></div></div>
+        <div class="panel ol-hostonly"><h3>Выбор игры</h3><div class="ol-games" id="ol-games"></div></div>
+        <div class="panel ol-chat"><h3>Чат</h3><div class="ol-msgs" id="ol-msgs"></div><form id="ol-form" class="row"><input class="inp" id="ol-msg" maxlength="200" placeholder="Сообщение…" autocomplete="off"><button class="btn primary sm">➤</button></form></div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- БАККАРА -->
+<section class="page" id="p-baccarat">
+  <div class="ghead"><h2>👑 Баккара (пунто банко)</h2><p class="sub">8 колод. Ставьте на Игрока (1:1), Банкира (0,95:1, комиссия 5%) или Ничью (8:1). Третья карта сдаётся по официальной таблице правил. При ничьей ставки на Игрока и Банкира возвращаются.</p></div>
+  <div class="two">
+    <div>
+      <div class="felt table">
+        <div class="dealer-top" id="bc-dealer-av"></div>
+        <div class="shoe" id="bc-shoe"><div class="shoe-meter"><i id="bc-meter"></i></div></div>
+        <div class="bc-sides">
+          <div class="bc-side p" id="bc-side-p"><div class="tlabel center">ИГРОК <span class="score" id="bc-ps"></span></div><div class="cards fan" id="bc-p"></div></div>
+          <div class="bc-side bk" id="bc-side-b"><div class="tlabel center">БАНКИР <span class="score" id="bc-bs"></span></div><div class="cards fan" id="bc-b"></div></div>
+        </div>
+        <div class="banner" id="bc-msg"></div>
+        <div class="bc-zones" id="bc-zones">
+          <div class="zone zp" data-k="P"><b>ИГРОК</b><small>1 : 1</small></div>
+          <div class="zone zt" data-k="T"><b>НИЧЬЯ</b><small>8 : 1</small></div>
+          <div class="zone zb" data-k="B"><b>БАНКИР</b><small>0,95 : 1</small></div>
+        </div>
+      </div>
+      <div class="controls">
+        <div id="bc-chips" class="chips nomb"></div>
+      </div>
+      <div class="controls">
+        <button class="btn" id="bc-undo">↶ Отменить</button>
+        <button class="btn" id="bc-clear">Очистить</button>
+        <button class="btn" id="bc-repeat">Повторить</button>
+        <button class="btn primary lg" id="bc-deal">Раздать</button>
+        <span class="tot">Ставка: <b id="bc-total">0</b></span>
+      </div>
+    </div>
+    <div class="panel"><b>Дорожка результатов</b><div class="bead" id="bc-bead"></div><div class="bc-cnt" id="bc-cnt"></div><p class="sub" style="margin-top:12px">Преимущество казино: Банкир 1,06%, Игрок 1,24%, Ничья 14,4%.</p></div>
+  </div>
+</section>
+
+<!-- СЛОТЫ -->
+<section class="page" id="p-slots">
+  <div class="ghead"><h2>🍒 Слот «Фруктовая классика»</h2><p class="sub">3 барабана, 5 линий. Ставка делится поровну между линиями. Символы выпадают с разной вероятностью, как на виртуальных лентах реальных автоматов.</p></div>
+  <div class="two">
+    <div class="slot-machine" id="slot-machine">
+      <div class="slot-top">FRUIT CLASSIC</div>
+      <div class="lights"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="slot-win" id="sl-win">УДАЧИ!</div>
+      <div class="slot" id="slot"><svg class="lines" id="sl-lines" viewBox="0 0 300 300" preserveAspectRatio="none"></svg></div>
+      <div class="controls center"><div data-betbox="sl"></div><button class="btn primary lg" id="sl-spin">Крутить</button><button class="btn" id="sl-auto">Авто ×10</button></div>
+    </div>
+    <div class="panel"><b>Таблица выплат</b> <span class="sub" id="sl-rtp"></span><table class="pt" id="sl-pt"></table><p class="sub" style="margin-top:10px">Выплата × ставку на линию. Линии: 3 горизонтали и 2 диагонали.</p></div>
+  </div>
+</section>
+
+<!-- ВИДЕОПОКЕР -->
+<section class="page" id="p-poker">
+  <div class="ghead"><h2>🂡 Видеопокер Jacks or Better 9/6</h2><p class="sub">Раздача 5 карт → отметьте, какие оставить → замена. Колода тасуется заново каждую раздачу. RTP при оптимальной игре ≈ 99,5%.</p></div>
+  <div class="two">
+    <div class="felt vp-felt">
+      <div class="vp-cards" id="vp-cards"></div>
+      <div class="banner" id="vp-msg">Сделайте ставку и нажмите «Раздать»</div>
+      <div class="controls center"><div data-betbox="vp"></div><button class="btn primary lg" id="vp-btn">Раздать</button></div>
+    </div>
+    <div class="panel"><b>Выплаты (× ставка)</b><table class="pt" id="vp-pt"></table></div>
+  </div>
+</section>
+
+<!-- КОЛЕСО ФОРТУНЫ -->
+<section class="page" id="p-wheel">
+  <div class="ghead"><h2>🎯 Колесо фортуны (Big Six)</h2><p class="sub">54 сектора: «1» ×24, «2» ×15, «5» ×7, «10» ×4, «20» ×2, Джокер и Звезда по одному. Ставка на сектор платит его номинал к 1 (Джокер и Звезда — 40 к 1).</p></div>
+  <div class="two wide">
+    <div class="wf-box"><canvas id="wf-canvas" width="640" height="660"></canvas></div>
+    <div>
+      <div class="panel">
+        <div class="dealer-row" id="wf-dealer"></div>
+        <div id="wf-chips"></div>
+        <div class="wf-zones" id="wf-zones"></div>
+        <div class="controls">
+          <button class="btn" id="wf-undo">↶</button>
+          <button class="btn" id="wf-clear">Очистить</button>
+          <button class="btn" id="wf-repeat">Повторить</button>
+          <button class="btn primary lg" id="wf-spin">Крутить</button>
+        </div>
+        <div class="row" style="margin-top:10px"><span class="tot">Ставка: <b id="wf-total">0</b></span></div>
+        <div class="banner" id="wf-msg"></div>
+        <div class="hist-chips" id="wf-last"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- КЕНО -->
+<section class="page" id="p-keno">
+  <div class="ghead"><h2>🔢 Кено</h2><p class="sub">Выберите от 1 до 10 чисел из 80. Тираж вытягивает 20 шаров. Выигрыш зависит от количества выбранных чисел и совпадений.</p></div>
+  <div class="two">
+    <div class="panel">
+      <div class="kgrid" id="kn-grid"></div>
+      <div class="controls">
+        <select class="inp" id="kn-count"></select>
+        <button class="btn" id="kn-quick">🎲 Случайные</button>
+        <button class="btn" id="kn-clear">Очистить</button>
+        <span class="tot">Выбрано: <b id="kn-sel">0</b>/10 · Совпало: <b id="kn-hits">0</b></span>
+      </div>
+      <div class="controls"><div data-betbox="kn"></div><button class="btn primary lg" id="kn-play">Начать тираж</button></div>
+    </div>
+    <div class="panel">
+      <div class="kball" id="kn-ball">?</div>
+      <div class="banner" id="kn-msg"></div>
+      <b>Выплаты (× ставка)</b> <span class="sub" id="kn-rtp"></span>
+      <table class="pt" id="kn-pt"></table>
+    </div>
+  </div>
+</section>
+
+<!-- ЛОТО -->
+<section class="page" id="p-lotto">
+  <div class="ghead"><h2>🎱 Лото «6 из 45»</h2><p class="sub">Заполните билет: 6 чисел. Лототрон перемешает 45 шаров и вытянет 6. Как в реальных лотереях, возврат около 60%, зато есть джекпот ×500 000.</p></div>
+  <div class="two wide">
+    <div>
+      <div class="dealer-row" id="lt-dealer"></div>
+      <div class="drum-box"><canvas id="lt-drum" width="420" height="430"></canvas></div>
+      <div class="tray" id="lt-balls"></div>
+      <div class="banner" id="lt-msg"></div>
+    </div>
+    <div>
+      <div class="ticket">
+        <h4>БИЛЕТ «6 ИЗ 45»</h4>
+        <div class="lgrid" id="lt-grid"></div>
+        <div class="controls"><button class="btn sm light" id="lt-quick">🎲 Случайные</button><button class="btn sm light" id="lt-clear">Очистить</button><span>Выбрано: <b id="lt-cnt">0</b>/6</span></div>
+      </div>
+      <div class="controls"><div data-betbox="lt"></div><button class="btn primary lg" id="lt-play">Купить и тиражировать</button></div>
+      <div class="panel" style="margin-top:14px"><b>Выигрыши (× цена билета)</b><table class="pt" id="lt-pt"></table><p class="sub" style="margin-top:10px" id="lt-odds"></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- КРАШ -->
+<section class="page" id="p-crash">
+  <div class="ghead"><h2>🚀 Краш</h2><p class="sub">Множитель растёт, пока ракета не взорвётся. Успейте забрать выигрыш! Точка краша определяется до старта раунда (преимущество казино 1%).</p></div>
+  <div class="crash-box"><canvas id="cr-canvas" width="1100" height="420"></canvas><div class="crash-m" id="cr-m">1.00×</div><div class="crash-info" id="cr-info">Сделайте ставку, чтобы запустить ракету</div></div>
+  <div class="controls">
+    <div data-betbox="cr"></div>
+    <div class="betbox"><label>Автовывод ×</label><input id="cr-auto" type="number" step="0.1" min="0" value="0" title="0 = выключено"></div>
+    <button class="btn primary lg" id="cr-btn">Ставка</button>
+  </div>
+  <div class="hist-chips" id="cr-last"></div>
+</section>
+
+<!-- МИНЫ -->
+<section class="page" id="p-mines">
+  <div class="ghead"><h2>💣 Мины</h2><p class="sub">На поле 5×5 спрятаны мины. Открывайте клетки с алмазами — множитель растёт с каждой. Заберите выигрыш, пока не попали на мину. Преимущество казино 1%.</p></div>
+  <div class="two rev">
+    <div class="panel">
+      <div class="controls" style="margin-top:0"><div data-betbox="mn"></div></div>
+      <div class="controls"><label class="sub" style="margin:0">Мин на поле</label><select class="inp" id="mn-count"></select></div>
+      <div class="mn-info">
+        <div><span>Текущий множитель</span><b id="mn-mult">1.00×</b></div>
+        <div><span>Следующая клетка</span><b id="mn-next">—</b></div>
+        <div><span>Выигрыш сейчас</span><b id="mn-win">0</b></div>
+        <div><span>Осталось алмазов</span><b id="mn-left">—</b></div>
+      </div>
+      <div class="controls"><button class="btn primary lg" id="mn-btn" style="flex:1">Играть</button><button class="btn" id="mn-rand" disabled>🎲 Случайная</button></div>
+      <div class="banner" id="mn-msg"></div>
+    </div>
+    <div class="mn-board" id="mn-board"></div>
+  </div>
+</section>
+
+<!-- ДАЙС -->
+<section class="page" id="p-dice">
+  <div class="ghead"><h2>🎲 Дайс</h2><p class="sub">Выпадает число от 0.00 до 99.99. Выберите шанс выигрыша: чем он меньше, тем больше выплата. Множитель = 99 / шанс.</p></div>
+  <div class="panel dice-panel">
+    <div class="dice-big" id="dc-roll">00.00</div>
+    <div class="dbar" id="dc-bar"><div class="wz" id="dc-wz"></div><div class="dmark" id="dc-mark" style="left:50%">50.00</div></div>
+    <div class="dscale"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+    <div class="row" style="justify-content:space-between;margin-top:14px">
+      <div class="seg"><button data-dm="under" class="on">Меньше</button><button data-dm="over">Больше</button></div>
+      <span>Шанс: <b id="dc-ch">50</b>% · Множитель: <b id="dc-mult">1.98</b>×</span>
+    </div>
+    <input type="range" id="dc-range" min="1" max="95" value="50">
+    <div class="banner" id="dc-msg"></div>
+    <div class="controls"><div data-betbox="dc"></div><button class="btn primary lg" id="dc-btn">Бросить</button></div>
+    <div class="hist-chips" id="dc-last"></div>
+  </div>
+</section>
+
+<!-- ПРОФИЛЬ -->
+<section class="page" id="p-profile">
+  <div class="ghead"><h2>👤 Профиль игрока</h2></div>
+  <div class="stats" id="pf-stats"></div>
+  <div class="panel"><b>Баланс по последним ставкам</b><canvas id="pf-chart" width="1100" height="220" class="chart"></canvas></div>
+  <div class="two eq" style="margin-top:16px">
+    <div class="panel"><b>По играм</b><div style="overflow-x:auto"><table class="hist" id="pf-games"></table></div></div>
+    <div class="panel"><b>Как работает случайность</b>
+      <p class="sub" style="margin-top:8px">Каждый результат генерирует <code>crypto.getRandomValues</code>, криптографический генератор браузера, без подкруток под игрока. Карты тасуются алгоритмом Фишера–Йетса. Преимущество казино заложено только в правилах и выплатах, как в реальных играх. Поэтому на длинной дистанции баланс почти всегда уходит в минус: в колонке «Возврат» это хорошо видно.</p>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:16px">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px"><b>Последние 50 ставок</b><button class="btn sm" id="pf-reset">Сбросить прогресс</button></div>
+    <div style="overflow-x:auto"><table class="hist" id="pf-hist"></table></div>
+  </div>
+</section>
+</main>
+
+<footer>Lucky Virtual — игра-симулятор. Фишки не имеют денежной ценности. Реальные азартные игры несут риск зависимости.</footer>
+
+<div class="toasts" id="toasts"></div>
+
+<div class="modal" id="bonus-modal">
+  <div class="mbox">
+    <button class="x" data-close>×</button>
+    <h3>🎁 Ежедневный бонус</h3>
+    <p class="sub">Заходите каждый день подряд: награда растёт до 7-го дня.</p>
+    <div class="days" id="bn-days"></div>
+    <button class="btn primary lg" id="bn-claim" style="width:100%"></button>
+    <p class="sub center" id="bn-note" style="margin-top:10px"></p>
+    <div class="refill">
+      <div><b>Помощь при банкротстве</b><p class="sub" style="margin:4px 0 0">Если на балансе меньше 500 фишек, получите 1 000.</p></div>
+      <button class="btn" id="bn-refill">+1 000</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="cash-modal"><div class="mbox cash">
+  <button class="btn sm" data-close style="position:absolute;right:14px;top:14px">✕</button>
+  <h3>💳 Касса</h3><div class="sub">Платёжный партнёр — вымышленный «ЛакиБанк». Все деньги игровые.</div>
+  <div class="tabs" id="cash-tabs"><button data-t="dep" class="on">Пополнить</button><button data-t="wd">Вывести</button><button data-t="bank">Мой банк</button></div>
+  <div class="ctab" id="ct-dep">
+    <div class="lbl">Сумма</div><div class="amts" data-for="dep-sum"></div>
+    <input class="inp w100" id="dep-sum" type="number" min="100" step="100" value="5000">
+    <div class="lbl">Способ оплаты</div><div class="methods" id="dep-methods"></div>
+    <div class="cline" id="dep-line"></div>
+    <button class="btn primary lg" id="dep-go">Пополнить</button>
+  </div>
+  <div class="ctab hide" id="ct-wd">
+    <div class="cline">Доступно к выводу: <b class="green-s" id="wd-avail">0</b> фишек (1 фишка = 1 ₽)</div>
+    <div class="lbl">Сумма</div><div class="amts" data-for="wd-sum"></div>
+    <input class="inp w100" id="wd-sum" type="number" min="100" step="100" value="1000">
+    <div class="lbl">Куда</div><div class="methods" id="wd-methods"></div>
+    <button class="btn green lg" id="wd-go">Вывести</button>
+  </div>
+  <div class="ctab hide" id="ct-bank">
+    <div class="bcard" id="bank-card"></div>
+    <div class="row" style="justify-content:space-between;align-items:center"><div><div class="lbl">Баланс карты</div><div class="bbal" id="bank-bal">0</div></div><button class="btn primary" id="bank-salary">Получить зарплату</button></div>
+    <div class="lbl">Операции</div><div class="txs" id="bank-tx"></div>
+  </div>
+  <div class="ctab hide" id="ct-pay"></div>
+</div></div>
+<div class="push" id="push"></div>
+
+<div class="bigwin" id="bigwin"><div class="bw-rays"></div><div class="bw-in"><div class="bw-title" id="bw-title">БОЛЬШОЙ ВЫИГРЫШ</div><div class="bw-amt" id="bw-amt">0</div><div class="bw-sub" id="bw-sub"></div></div></div>
+
+<script src="js/core.js"></script>
+<script src="js/voice-clips.js"></script>
+<script src="js/dealer.js"></script>
+<script src="js/roulette.js"></script>
+<script src="js/blackjack.js"></script>
+<script src="js/holdem.js"></script>
+<script src="js/baccarat.js"></script>
+<script src="js/slots.js"></script>
+<script src="js/poker.js"></script>
+<script src="js/wheel.js"></script>
+<script src="js/keno.js"></script>
+<script src="js/lotto.js"></script>
+<script src="js/crash.js"></script>
+<script src="js/mines.js"></script>
+<script src="js/dice.js"></script>
+<script src="js/online.js"></script>
+<script src="js/ol-holdem.js"></script>
+<script src="js/ol-blackjack.js"></script>
+<script src="js/ol-roulette.js"></script>
+<script src="js/cashier.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
