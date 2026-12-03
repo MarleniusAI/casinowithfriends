@@ -70,7 +70,7 @@ function roomView(){return{code,mode,game:R.game,players:R.players.map(p=>({id:p
 function sysChat(text){bcast({t:'chat',sys:true,text})}
 
 /* API для серверной части игр (работает только у хоста) */
-const API={
+const API={tour:()=>!!(R.tour&&!R.tour.done),
   players:()=>R.players,player:id=>R.players.find(p=>p.id===id),sync,
   ev:e=>bcast({t:'ev',e}),
   sys:sysChat,

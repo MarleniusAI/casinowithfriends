@@ -114,10 +114,10 @@ $('#bigwin').onclick=()=>$('#bigwin').classList.remove('on');
 
 /* ======================= Кошелёк ======================= */
 let shownBal=S.bal;
-function renderBal(){S.bal=Math.round(S.bal*100)/100;const from=shownBal,to=S.bal;shownBal=to;const el=$('#bal');if(Math.abs(to-from)<.005){el.textContent=fmt(to);return}
+function renderBal(){S.bal=Math.round(S.bal*100)/100;const from=shownBal,to=S.bal;shownBal=to;const el=$('#bal');if(Math.abs(to-from)<.005||document.hidden){++balTw;el.textContent=fmt(to);return}
   restartAnim($('#balbox'),to>from?'up':'down');$('#balbox').classList.remove(to>from?'down':'up');
-  const id=++renderBal.id;tween(650,e=>{if(id===renderBal.id)el.textContent=fmt(Math.round(lerp(from,to,e)*100)/100)}).then(()=>{if(id===renderBal.id)el.textContent=fmt(to)})}
-renderBal.id=0;
+  const id=++balTw;tween(650,e=>{if(id===balTw)el.textContent=fmt(Math.round(lerp(from,to,e)*100)/100)}).then(()=>{if(id===balTw)el.textContent=fmt(to)})}
+let balTw=0;
 function canBet(a){if(!(a>0)){toast('Укажите ставку больше нуля');return false}if(a>S.bal+1e-9){toast(S.tour?'Недостаточно турнирных фишек':'Недостаточно фишек. Загляните в бонусы 🎁');shake($('#balbox'));return false}return true}
 function take(a){S.bal-=a;if(!S.tour)S.st.wager+=a;renderBal();save()}
 function give(a){if(a<=0)return;S.bal+=a;if(!S.tour)S.st.won+=a;renderBal();save()}

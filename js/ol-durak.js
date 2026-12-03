@@ -12,11 +12,11 @@ class Server{
       else if(m.a==='ready'&&this.seat(pid)){this.ready.add(pid);a.sync();return this.tryStart()}
       else if(m.a==='bot'&&host&&this.seats.length<MAX){const used=new Set(this.seats.map(s=>s.name));const b=PKX.BOTS.find(x=>!used.has(x.n));if(b)this.seats.push({id:'bot'+(++this.nb),name:b.n,av:b.av,bot:true})}
       else if(m.a==='unbot'&&host){const i=this.seats.map(s=>!!s.bot).lastIndexOf(true);if(i>=0)this.seats.splice(i,1)}
-      else if(m.a==='stake'&&host&&STK.includes(+m.v)){this.stake=+m.v;this.ready.clear()}
+      else if(m.a==='stake'&&host&&STK.includes(+m.v)&&!(+m.v===0&&a.tour&&a.tour())){this.stake=+m.v;this.ready.clear()}
       else if(m.a==='start'&&host){return this.tryStart(true)}
       a.sync();return}
     if(this.phase==='play'&&m.a==='move'&&this.g&&m.m){const mv=m.m;if(this.g.apply(pid,{a:mv.a,ti:+mv.ti,c:mv.c&&{r:String(mv.c.r),s:String(mv.c.s)}})){if(mv.a!=='pass')a.ev({k:'card'});this.after()}}}
-  tryStart(force){const a=this.api,hum=this.seats.filter(s=>!s.bot);
+  tryStart(force){const a=this.api,hum=this.seats.filter(s=>!s.bot);if(!this.stake&&a.tour&&a.tour())this.stake=100;
     if(this.seats.length<2||!hum.length){if(force)a.sys('Для дурака нужно минимум двое за столом (можно добавить бота)');a.sync();return}
     if(!hum.every(s=>this.ready.has(s.id))){if(force)a.sys('Ждём, пока все за столом нажмут «Готов»');a.sync();return}
     for(const s of hum)if(a.bal(s.id)<this.stake){a.sys(`У ${s.name} не хватает фишек на ставку — встаёт из-за стола`);this.seats=this.seats.filter(x=>x!==s);this.ready.delete(s.id)}
@@ -82,7 +82,7 @@ class Client{
       $('#odk-stakeinfo',B).innerHTML=v.stake?`Ставка <b>${fmt(v.stake)}</b>. Кто останется дураком — отдаёт ставку, остальные делят банк поровну.`:'Игра без ставки — на интерес.';
       $('#odk-sit',B).classList.toggle('hide',!!mine);$('#odk-sit',B).disabled=v.seats.length>=MAX;$('#odk-stand',B).classList.toggle('hide',!mine);
       $('#odk-ready',B).classList.toggle('hide',!mine);$('#odk-ready',B).disabled=!!(mine&&mine.ready);$('#odk-ready',B).textContent=mine&&mine.ready?'Готов ✔':'Готов';
-      $('#odk-host',B).classList.toggle('hide',!this.api.isHost());$$('#odk-stakes button',B).forEach(b=>b.classList.toggle('on',+b.dataset.st===v.stake))}
+      $('#odk-host',B).classList.toggle('hide',!this.api.isHost());$$('#odk-stakes button',B).forEach(b=>{b.classList.toggle("on",+b.dataset.st===v.stake);if(b.dataset.st==="0")b.classList.toggle("hide",!!S.tour)})}
     else if(v.g){const reset=!prev||!prev.g||prev.phase==='lobby';const g=v.g,mp=g.me>=0?g.players[g.me]:null;let txt='';
       if(g.over&&v.res){if(!mp)txt='';else if(v.res.durak===null)txt=v.stake?`Ставка ${fmt(v.stake)} возвращается`:'';else if(v.res.durak===mp.id)txt=v.stake?`Ставка ${fmt(v.stake)} уходит в банк`:'';else txt=v.stake?`Выигрыш: <b>+${fmt(v.res.win-v.stake)}</b>`:''}
       this.view.render(g,{reset,overText:txt,overBtns:'<div class="sub">Скоро новая партия — нажмите «Готов» в лобби</div>'});
