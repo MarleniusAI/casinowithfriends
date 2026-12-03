@@ -7,7 +7,7 @@ const STK=[0,100,500,1000,5000];let opp=1,stake=100,vr=S.dkVar||'podk',dn=S.dkDe
 const view=new DURAK.View($('#dk-box'),{act:m=>{if(!g||g.over)return;if(g.apply('me',m))after()}});
 $('#dk-opp').innerHTML=[1,2,3].map(n=>`<button data-o="${n}"${n===opp?' class="on"':''}>${n}</button>`).join('');
 $('#dk-stake').innerHTML=STK.map(s=>`<button data-s="${s}"${s===stake?' class="on"':''}>${s?fmt(s):'На интерес'}</button>`).join('');
-const info=()=>{$('#dk-payinfo').innerHTML=stake?`Не останетесь дураком — получите <b>${fmt(stake+Math.floor(stake/opp))}</b> (ставка ${fmt(stake)}). Останетесь — ставка сгорит.`:'Игра без фишек, просто на интерес.'};
+const info=()=>{$('#dk-payinfo').innerHTML=stake?`Не останетесь дураком — получите <b>${fmt(stake+Math.floor(stake/opp))}</b> (ставка ${fmt(stake)}). Останетесь — ставка сгорит.`:'Игра без денег, просто на интерес.'};
 $('#dk-opp').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;opp=+b.dataset.o;$$('#dk-opp button').forEach(x=>x.classList.toggle('on',x===b));info();SFX.click()};
 $('#dk-stake').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;stake=+b.dataset.s;$$('#dk-stake button').forEach(x=>x.classList.toggle('on',x===b));info();SFX.click()};
 const segSet=(id,attr,val)=>$$('#'+id+' button').forEach(x=>x.classList.toggle('on',x.dataset[attr]===String(val)));segSet('dk-var','v',vr);segSet('dk-deckn','n',dn);

@@ -120,7 +120,7 @@ function renderBal(){S.bal=Math.round(S.bal*100)/100;const from=shownBal,to=Math
   restartAnim($('#balbox'),to>from?'up':'down');$('#balbox').classList.remove(to>from?'down':'up');
   const id=++balTw;tween(650,e=>{if(id===balTw)el.textContent=fmt(Math.round(lerp(from,to,e)*100)/100)}).then(()=>{if(id===balTw)el.textContent=fmt(to)})}
 let balTw=0;
-function canBet(a){if(!(a>0)){toast('Укажите ставку больше нуля');return false}if(a>S.bal+1e-9){toast(S.tour?'Недостаточно турнирных фишек':'Недостаточно фишек. Загляните в бонусы 🎁');shake($('#balbox'));return false}return true}
+function canBet(a){if(!(a>0)){toast('Укажите ставку больше нуля');return false}if(a>S.bal+1e-9){toast(S.tour?'Недостаточно турнирных сомов':'Недостаточно сомов. Загляните в бонусы 🎁');shake($('#balbox'));return false}return true}
 function take(a){S.bal-=a;if(!S.tour)S.st.wager+=a;renderBal();save()}
 function give(a){if(a<=0)return;S.bal+=a;if(!S.tour)S.st.won+=a;renderBal();save()}
 function logBet(game,bet,pay,info,{quiet=false}={}){
@@ -152,11 +152,11 @@ class BetTable{
     root.addEventListener('contextmenu',e=>{const z=e.target.closest(sel);if(!z)return;e.preventDefault();if(!this.lock)this.removeKey(z.dataset.k)})}
   total(){return Object.values(this.bets).reduce((a,b)=>a+b,0)}
   changed(){this.onChange&&this.onChange();renderBal()}
-  add(k,v){if(v>S.bal-pendingBets()+1e-9){toast('Недостаточно фишек');shake($('#balbox'));return}this.bets[k]=(this.bets[k]||0)+v;this.stack.push([k,v]);this.badge(k);SFX.chip();this.changed()}
+  add(k,v){if(v>S.bal-pendingBets()+1e-9){toast('Недостаточно сомов');shake($('#balbox'));return}this.bets[k]=(this.bets[k]||0)+v;this.stack.push([k,v]);this.badge(k);SFX.chip();this.changed()}
   removeKey(k){if(!this.bets[k])return;delete this.bets[k];this.stack=this.stack.filter(s=>s[0]!==k);this.badge(k);SFX.click();this.changed()}
   undo(){if(this.lock)return;const s=this.stack.pop();if(!s)return;this.bets[s[0]]-=s[1];if(this.bets[s[0]]<=0)delete this.bets[s[0]];this.badge(s[0]);SFX.click();this.changed()}
   clear(){if(this.lock)return;for(const k in this.bets){const b=this.el(k)?.querySelector('.chipb');if(b){b.classList.add('gone');setTimeout(()=>b.remove(),550)}}this.bets={};this.stack=[];this.changed()}
-  repeat(){if(this.lock||!this.last)return;const t=Object.values(this.last).reduce((a,b)=>a+b,0);if(t>S.bal-pendingBets()+this.total()+1e-9)return toast('Недостаточно фишек');this.bets={};this.stack=[];$$('.chipb',this.root).forEach(b=>b.remove());for(const[k,v]of Object.entries(this.last)){this.bets[k]=v;this.stack.push([k,v]);this.badge(k)}SFX.chips();this.changed()}
+  repeat(){if(this.lock||!this.last)return;const t=Object.values(this.last).reduce((a,b)=>a+b,0);if(t>S.bal-pendingBets()+this.total()+1e-9)return toast('Недостаточно сомов');this.bets={};this.stack=[];$$('.chipb',this.root).forEach(b=>b.remove());for(const[k,v]of Object.entries(this.last)){this.bets[k]=v;this.stack.push([k,v]);this.badge(k)}SFX.chips();this.changed()}
   el(k){return this.root.querySelector(`${this.sel}[data-k="${k}"]`)}
   badge(k){const e=this.el(k);if(e)setBadge(e,this.bets[k]||0)}
   settle(winKeys){for(const k in this.bets){const b=this.el(k)?.querySelector('.chipb');if(b){b.classList.add(winKeys.has(k)?'paid':'gone');setTimeout(()=>b.remove(),1000)}}this.bets={};this.stack=[];this.changed()}

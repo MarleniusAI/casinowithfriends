@@ -20,7 +20,7 @@ class Server{
   tryStart(force){const a=this.api,hum=this.seats.filter(s=>!s.bot);if(!this.stake&&a.tour&&a.tour())this.stake=100;
     if(this.seats.length<2||!hum.length){if(force)a.sys('Для дурака нужно минимум двое за столом (можно добавить бота)');a.sync();return}
     if(!hum.every(s=>this.ready.has(s.id))){if(force)a.sys('Ждём, пока все за столом нажмут «Готов»');a.sync();return}
-    for(const s of hum)if(a.bal(s.id)<this.stake){a.sys(`У ${s.name} не хватает фишек на ставку — встаёт из-за стола`);this.seats=this.seats.filter(x=>x!==s);this.ready.delete(s.id)}
+    for(const s of hum)if(a.bal(s.id)<this.stake){a.sys(`У ${s.name} не хватает сомов на ставку — встаёт из-за стола`);this.seats=this.seats.filter(x=>x!==s);this.ready.delete(s.id)}
     if(this.seats.length<2||!this.seats.some(s=>!s.bot)){a.sync();return}
     if(this.stake)for(const s of this.seats)if(!s.bot)a.wallet(s.id,-this.stake);
     this.g=new DURAK.Game(this.seats.map(s=>({id:s.id,name:s.name,av:s.av||'',col:s.col||'',bot:!!s.bot})),{deck:this.dn,tr:this.vr==='perev'});this.phase='play';this.res=null;
