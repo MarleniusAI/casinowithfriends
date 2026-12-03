@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lucky Virtual Casino</title>
-<link rel="stylesheet" href="css/style.css?v=14">
-<link rel="stylesheet" href="css/extra.css?v=14">
-<link rel="stylesheet" href="css/durak.css?v=14">
+<link rel="stylesheet" href="css/style.css?v=15">
+<link rel="stylesheet" href="css/extra.css?v=15">
+<link rel="stylesheet" href="css/durak.css?v=15">
 </head>
 <body>
 <header>
@@ -360,6 +360,22 @@
   </div>
 </section>
 
+<section class="page" id="p-plinko">
+  <div class="ghead"><h2>🔻 Плинко</h2><p class="sub">Шарик падает сквозь пирамиду штырьков: на каждом он отскакивает влево или вправо. Внизу — ячейки с множителями: в центр шарик попадает часто, на края — редко, зато там самые большие выплаты.</p></div>
+  <div class="pl-grid">
+    <div class="panel pl-side">
+      <div class="sub">Ряды штырьков</div><div class="seg" id="pl-rows"></div>
+      <div class="sub">Риск</div><div class="seg" id="pl-risk"></div>
+      <p class="sub" id="pl-info"></p>
+      <div data-betbox="pl"></div>
+      <button class="btn green lg" id="pl-drop">Бросить шарик</button>
+      <button class="btn" id="pl-drop10" data-tip="Бросить 10 шариков подряд — по ставке за каждый.">Бросить ×10</button>
+      <p class="sub" id="pl-note"></p>
+    </div>
+    <div class="panel pl-wrap" id="pl-wrap"><canvas id="pl-canvas" width="760" height="640"></canvas><div class="pl-last" id="pl-last"></div></div>
+  </div>
+</section>
+
 <!-- ПРОФИЛЬ -->
 <section class="page" id="p-profile">
   <div class="ghead"><h2>👤 Профиль игрока</h2></div>
@@ -426,30 +442,31 @@
 
 <div class="bigwin" id="bigwin"><div class="bw-rays"></div><div class="bw-in"><div class="bw-title" id="bw-title">БОЛЬШОЙ ВЫИГРЫШ</div><div class="bw-amt" id="bw-amt">0</div><div class="bw-sub" id="bw-sub"></div></div></div>
 
-<script src="js/core.js?v=14"></script>
-<script src="js/voice-clips.js?v=14"></script>
-<script src="js/dealer.js?v=14"></script>
-<script src="js/roulette.js?v=14"></script>
-<script src="js/blackjack.js?v=14"></script>
-<script src="js/holdem.js?v=14"></script>
-<script src="js/baccarat.js?v=14"></script>
-<script src="js/slots.js?v=14"></script>
-<script src="js/poker.js?v=14"></script>
-<script src="js/wheel.js?v=14"></script>
-<script src="js/keno.js?v=14"></script>
-<script src="js/lotto.js?v=14"></script>
-<script src="js/crash.js?v=14"></script>
-<script src="js/mines.js?v=14"></script>
-<script src="js/dice.js?v=14"></script>
-<script src="js/durak-core.js?v=14"></script>
-<script src="js/durak.js?v=14"></script>
-<script src="js/online.js?v=14"></script>
-<script src="js/ol-holdem.js?v=14"></script>
-<script src="js/ol-blackjack.js?v=14"></script>
-<script src="js/ol-roulette.js?v=14"></script>
-<script src="js/ol-durak.js?v=14"></script>
-<script src="js/cashier.js?v=14"></script>
-<script src="js/app.js?v=14"></script>
-<script src="js/tips.js?v=14"></script>
+<script src="js/core.js?v=15"></script>
+<script src="js/voice-clips.js?v=15"></script>
+<script src="js/dealer.js?v=15"></script>
+<script src="js/roulette.js?v=15"></script>
+<script src="js/blackjack.js?v=15"></script>
+<script src="js/holdem.js?v=15"></script>
+<script src="js/baccarat.js?v=15"></script>
+<script src="js/slots.js?v=15"></script>
+<script src="js/poker.js?v=15"></script>
+<script src="js/wheel.js?v=15"></script>
+<script src="js/keno.js?v=15"></script>
+<script src="js/lotto.js?v=15"></script>
+<script src="js/crash.js?v=15"></script>
+<script src="js/mines.js?v=15"></script>
+<script src="js/dice.js?v=15"></script>
+<script src="js/plinko.js?v=15"></script>
+<script src="js/durak-core.js?v=15"></script>
+<script src="js/durak.js?v=15"></script>
+<script src="js/online.js?v=15"></script>
+<script src="js/ol-holdem.js?v=15"></script>
+<script src="js/ol-blackjack.js?v=15"></script>
+<script src="js/ol-roulette.js?v=15"></script>
+<script src="js/ol-durak.js?v=15"></script>
+<script src="js/cashier.js?v=15"></script>
+<script src="js/app.js?v=15"></script>
+<script src="js/tips.js?v=15"></script>
 </body>
 </html>

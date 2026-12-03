@@ -195,7 +195,8 @@ const GAMES=[
   {id:'lotto',ic:'🎱',n:'Лото 6/45',d:'Лототрон и джекпот',tag:'RTP ≈ 60%',g:['#4a0e8a','#14042a']},
   {id:'crash',ic:'🚀',n:'Краш',d:'Заберите до взрыва',tag:'RTP 99%',g:['#8a300e','#2a0e04']},
   {id:'mines',ic:'💣',n:'Мины',d:'Найди алмазы, обойди мины',tag:'RTP 99%',g:['#1f5a6a','#08181f']},
-  {id:'dice',ic:'🎲',n:'Дайс',d:'Больше / меньше',tag:'RTP 99%',g:['#4a4a62','#15151c']}];
+  {id:'dice',ic:'🎲',n:'Дайс',d:'Больше / меньше',tag:'RTP 99%',g:['#4a4a62','#15151c']},
+  {id:'plinko',ic:'🔻',n:'Плинко',d:'Шарик, штырьки и множители до ×620',tag:'NEW',g:['#8a0e4a','#2a0416']}];
 $('#nav').innerHTML='<button data-go="lobby" class="on">🏠 Лобби</button>'+GAMES.map(g=>`<button data-go="${g.id}">${g.ic} ${g.n}</button>`).join('')+'<button data-go="profile">👤 Профиль</button>';
 const PAGES={};let curPage='lobby';
 function go(p){if(!$('#p-'+p))p='lobby';if(PAGES[curPage]&&PAGES[curPage].hide)PAGES[curPage].hide();curPage=p;
