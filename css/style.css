@@ -381,3 +381,21 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:20px 16px 30px;
   .logo{font-size:18px}
 }
 @media (max-width:520px){.bal{padding:6px 10px}#bonus-btn{padding:6px 8px}.wf-zones{grid-template-columns:repeat(3,1fr)}.kn{font-size:12px;border-radius:6px}}
+
+/* ===== Телефоны ===== */
+@media (max-width:600px){
+  .top{gap:6px;padding:8px 10px 6px}.logo{font-size:15px;letter-spacing:0}
+  .top .btn.sm{padding:6px 8px;min-height:36px}.top .bt{display:none}
+  .bal{padding:5px 9px;font-size:14px}
+  nav{padding:0 10px 6px}nav button{padding:8px 10px;font-size:13px}
+  main{padding:14px 10px 26px}
+  .hero{padding:20px 16px;min-height:0;border-radius:18px;margin-bottom:16px}.hero h1{font-size:22px}.hero p{font-size:14px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .gcard{padding:12px;min-height:0;border-radius:14px}.gcard .ic{font-size:32px}.gcard h3{font-size:15px;margin:6px 0 2px}.gcard p{font-size:11.5px;line-height:1.35}
+  .gcard .tag{top:8px;right:8px;font-size:9px;padding:2px 6px}
+  .btn{min-height:40px}
+}
+.rl-board.vert{grid-template-columns:44px 44px repeat(3,minmax(0,1fr));grid-template-rows:repeat(14,34px);grid-auto-rows:34px;min-width:0}
+.rl-board.vert .cell.o{font-size:11px}
+.rl-board.vert .cell[data-k^=d],.rl-board.vert .cell[data-k=low],.rl-board.vert .cell[data-k=even],.rl-board.vert .cell[data-k=odd],.rl-board.vert .cell[data-k=high]{writing-mode:vertical-rl;transform:rotate(180deg)}
+@media (max-width:420px){.logo span{display:none}.top{gap:5px}.top .btn.sm{padding:6px 7px}}

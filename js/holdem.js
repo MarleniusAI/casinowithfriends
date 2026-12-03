@@ -5,7 +5,7 @@
    Побочные банки, рейк 5% (макс. 3 ББ, только с флопа).
    ========================================================= */
 (()=>{
-const N=5,CEN=[50,46],POS=[[50,82],[9,49],[27,15],[73,15],[91,49]];
+const N=5,CEN=[50,46],POS_W=[[50,82],[9,49],[27,15],[73,15],[91,49]],POS_M=[[50,86],[14,64],[20,30],[80,30],[86,64]],POS=POS_W.map(p=>p.slice());
 const STAKES=[[10,20],[50,100],[250,500]];
 const BOTS=[{n:'Борис',av:'🧔',tight:.06,agg:.6,bluff:.05},{n:'Алиса',av:'👩‍🦰',tight:-.05,agg:.3,bluff:.04},{n:'Виктор',av:'🕵️',tight:0,agg:.55,bluff:.18},{n:'Мила',av:'👱‍♀️',tight:.03,agg:.45,bluff:.08},
   {n:'Гриша',av:'🧑‍🎤',tight:-.08,agg:.75,bluff:.14},{n:'Олег',av:'👴',tight:.1,agg:.25,bluff:.02},{n:'Зоя',av:'👩‍💼',tight:.04,agg:.5,bluff:.1},{n:'Тимур',av:'🤠',tight:-.03,agg:.65,bluff:.12}];
@@ -57,6 +57,10 @@ function updSeat(s){s.st.textContent=s.allIn&&s.stack===0?'Олл-ин':fmt(s.st
 function bubble(s,t){s.act.textContent=t;restartAnim(s.act,'on')}
 function clearActs(){G.seats.forEach(s=>s.act.classList.remove('on'))}
 function setTurn(s){G.seats.forEach(x=>x.root.classList.toggle('turn',x===s))}
+/* на телефоне стол вертикальный: места пересаживаются по кругу */
+let pkMob=null;function pkPlace(){const w=table.clientWidth;if(!w)return;const m=w<560;if(m===pkMob)return;pkMob=m;(m?POS_M:POS_W).forEach((p,i)=>{POS[i][0]=p[0];POS[i][1]=p[1]});
+  G.seats.forEach(s=>{const [x,y]=POS[s.i];s.root.style.left=x+'%';s.root.style.top=y+'%';s.betEl.style.left=lerp(x,CEN[0],.36)+'%';s.betEl.style.top=lerp(y,CEN[1],.36)+'%'});if(G.btn!=null)moveBtn()}
+new ResizeObserver(pkPlace).observe(table);
 function moveBtn(){const [x,y]=POS[G.btn];btnEl.style.left=(lerp(x,CEN[0],.2)+(x<=50?6:-6))+'%';btnEl.style.top=lerp(y,CEN[1],.2)+'%'}
 function log(t){const l=$('#pk-log');l.insertAdjacentHTML('afterbegin',`<div>${t}</div>`);while(l.children.length>40)l.lastChild.remove()}
 const alive=()=>G.seats.filter(s=>!s.folded).length;

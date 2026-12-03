@@ -263,3 +263,6 @@
 .olr-board.vert .orc{font-size:14px}.olr-board.vert .orc.o span{font-size:11px;writing-mode:vertical-rl;transform:rotate(180deg)}
 .olr-board.vert .orc[data-k^=c] span{writing-mode:horizontal-tb;transform:none}
 .olr-board.vert .orc .mk{inset:auto 1px 1px auto;justify-content:flex-end}
+
+@media (max-width:600px){.pk-table{aspect-ratio:4/5;min-height:300px;--cw:30px}.pk-table .seat{--cw:30px}.pk-table .seat.me{--cw:46px}.pk-table .pk-center{--cw:38px}}
+@media (max-width:600px){.pk-controls{flex-wrap:wrap}.pk-controls>.btn.primary{flex:1 1 100%;white-space:normal}}
