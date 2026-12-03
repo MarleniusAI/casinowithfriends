@@ -12,7 +12,7 @@ class Server{
   seatOf(pid){return this.seats.findIndex(s=>s&&s.pid===pid)}
   async loop(){try{while(!this.dead){this.cleanup();
       const ready=this.seats.filter(s=>s&&!s.leaving&&s.stack>=this.bb);
-      if(ready.length>=2&&this.seats.some(s=>s&&s.pid)){await this.playHand();await this.w(4200)}
+      if(ready.length>=2&&this.seats.some(s=>s&&s.pid)){await this.playHand();await this.w(2600)}
       else{if(this.phase!=='wait'){this.phase='wait';this.api.sync()}await this.w(800)}}}
     catch(e){if(e!=='dead')console.error(e)}}
   cleanup(){let ch=false;this.seats.forEach((s,i)=>{if(!s)return;

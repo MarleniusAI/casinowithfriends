@@ -20,7 +20,7 @@ function tab(t){$$('#cash-tabs button').forEach(b=>b.classList.toggle('on',b.dat
 function open(t='dep'){modal.classList.add('on');tab(t);SFX.click()}
 function close(){if(busy)return;modal.classList.remove('on')}
 window.openCashier=open;
-$('#cash-btn').onclick=()=>open();
+$('#cash-btn').onclick=()=>{if(S.tour){toast('Во время турнира касса закрыта');shake($('#cash-btn'));return}open()};
 modal.onclick=e=>{if(e.target===modal||e.target.closest('[data-close]'))close()};
 $('#cash-tabs').onclick=e=>{const b=e.target.closest('button');if(b){SFX.click();tab(b.dataset.t)}};
 $$('.amts').forEach(el=>{el.innerHTML=[1000,5000,10000,25000,50000].map(v=>`<button class="btn sm" data-v="${v}">${fmt(v)}</button>`).join('');

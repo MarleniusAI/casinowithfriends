@@ -43,8 +43,8 @@ class Server{
       if(this.stake)a.wallet(p.id,pay,{game:'Дурак онлайн',bet:this.stake,pay,info:g.durak===null?'ничья':p.id===g.durak?'дурак':'не дурак'})}
     const D=g.ps.find(p=>p.id===g.durak);this.res={durak:g.durak,win};
     a.ev({k:'end',t:D?`${D.name} остаётся в дураках!`:'Ничья — все вышли одновременно'});
-    this.endAt=Date.now()+9000;a.sync();
-    this.bt=setTimeout(()=>{if(this.dead)return;this.phase='lobby';this.g=null;this.ready.clear();this.seats=this.seats.filter(s=>s.bot||a.player(s.id));a.sync()},9000)}
+    this.endAt=Date.now()+5000;a.sync();
+    this.bt=setTimeout(()=>{if(this.dead)return;this.phase='lobby';this.g=null;this.ready.clear();this.seats=this.seats.filter(s=>s.bot||a.player(s.id));a.sync()},5000)}
   view(pid){const g=this.g;return{phase:this.phase,stake:this.stake,res:this.res,
     seats:this.seats.map(s=>({id:s.id,name:s.name,av:s.av||'',col:s.col||'',bot:!!s.bot,ready:this.ready.has(s.id)})),
     g:g?g.view(pid):null,tLeft:this.phase==='play'&&this.tEnd?Math.max(0,this.tEnd-Date.now()):0,endLeft:this.phase==='end'?Math.max(0,this.endAt-Date.now()):0}}

@@ -14,7 +14,7 @@ function renderBonus(){const I=dailyInfo();
   else $('#bn-note').textContent=I.next>1?`Серия: ${I.next-1} дн. подряд`:'Начните серию сегодня';
   $('#bn-refill').disabled=S.bal>=500;$('#bonus-dot').classList.toggle('hide',!I.avail)}
 let bnTimer=null;
-function openBonus(){renderBonus();$('#bonus-modal').classList.add('on');SFX.click();clearInterval(bnTimer);bnTimer=setInterval(renderBonus,1000)}
+function openBonus(){if(S.tour){toast('Во время турнира бонусы недоступны');return}renderBonus();$('#bonus-modal').classList.add('on');SFX.click();clearInterval(bnTimer);bnTimer=setInterval(renderBonus,1000)}
 function closeBonus(){$('#bonus-modal').classList.remove('on');clearInterval(bnTimer)}
 $('#bonus-btn').onclick=openBonus;$('#hero-bonus').onclick=openBonus;
 $('#bonus-modal').onclick=e=>{if(e.target.id==='bonus-modal'||e.target.closest('[data-close]'))closeBonus()};
@@ -26,7 +26,7 @@ setInterval(()=>$('#bonus-dot').classList.toggle('hide',!dailyInfo().avail),6000
 /* ---------- профиль ---------- */
 function renderProfile(){const st=S.st,net=st.won-st.wager;
   const items=[['Баланс',fmt(S.bal)],['Сыграно ставок',fmt(st.games)],['Всего поставлено',fmt(st.wager)],['Всего выплачено',fmt(st.won)],
-    ['Итог игрока',`<span class="${net>=0?'pos':'neg'}">${net>=0?'+':''}${fmt(net)}</span>`],['Фактический возврат',st.wager?(st.won/st.wager*100).toFixed(1)+'%':'—'],['Крупнейший выигрыш',fmt(st.best)],['Получено бонусов',fmt(st.bonusSum||0)],['Внесено через кассу',fmt(st.dep||0)],['Выведено на карту',fmt(st.wd||0)]];
+    ['Итог игрока',`<span class="${net>=0?'pos':'neg'}">${net>=0?'+':''}${fmt(net)}</span>`],['Фактический возврат',st.wager?(st.won/st.wager*100).toFixed(1)+'%':'—'],['Крупнейший выигрыш',fmt(st.best)],['Получено бонусов',fmt(st.bonusSum||0)],['Внесено через кассу',fmt(st.dep||0)],['Выведено на карту',fmt(st.wd||0)],['Победы в турнирах',fmt(st.tourWins||0)]];
   $('#pf-stats').innerHTML=items.map(([a,b])=>`<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('');
   const rows=Object.entries(S.per).sort((a,b)=>b[1].w-a[1].w);
   $('#pf-games').innerHTML='<tr><th>Игра</th><th>Ставок</th><th>Поставлено</th><th>Итог</th><th>Возврат</th></tr>'+(rows.map(([g,v])=>{const n=v.p-v.w;return `<tr><td>${g}</td><td>${v.n}</td><td>${fmt(v.w)}</td><td class="${n>0?'pos':n<0?'neg':''}">${n>0?'+':''}${fmt(n)}</td><td>${(v.p/v.w*100).toFixed(1)}%</td></tr>`}).join('')||'<tr><td colspan="5" class="sub">Пока нет ставок</td></tr>');

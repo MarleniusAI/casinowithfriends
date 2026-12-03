@@ -176,7 +176,7 @@ async function playHand(){
   G.running=false;ui();
   if(G.away){leave();return}
   if(me.stack<G.bb){dealer.say('У вас закончились фишки. Докупитесь?');showBuyin(true);return}
-  if($('#pk-auto').checked)setTimeout(()=>{if(!G.running&&G.seated&&!G.away)playHand()},3000)}
+  if($('#pk-auto').checked)setTimeout(()=>{if(!G.running&&G.seated&&!G.away)playHand()},1800)}
 function ui(){$('#pk-next').disabled=G.running||!G.seated;$('#pk-rebuy').disabled=G.running||!G.seated;$('#pk-leave').disabled=G.running||!G.seated}
 $('#pk-next').onclick=()=>playHand();
 
@@ -215,6 +215,8 @@ function markCombos(el,hole,board){if(!el)return;hole=(hole||[]).filter(Boolean)
   $$('.pkc',el).forEach(r=>{const c=+r.dataset.c,on=c===my,t=c===tb;
     if(on&&!r.classList.contains('me'))restartAnim(r,'flash');
     r.classList.toggle('me',on);r.classList.toggle('tbl',t);$('em',r).textContent=on&&t?'у вас и на столе':on?'у вас':t?'на столе':''})}
+window.soloTable=()=>G.seated?me.stack:0;
+window.soloLeave=()=>{if(!G.seated)return;G.away=true;me.folded=true;if(G.resolveHuman)G.resolveHuman({a:'fold'});S.bal+=me.stack;me.stack=0;S.pkStack=0;G.seated=false;renderBal();save();updSeat(me);ui()};
 window.PKX={eval7,handName,best5,equity,BOTS,STAKES,combos,markCombos};
 })();
 

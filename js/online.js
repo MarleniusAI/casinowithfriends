@@ -66,7 +66,7 @@ function send(m){if(role==='host')onMsg(myId,m);else if(hostConn&&hostConn.open)
 let syncQ=false;
 function sync(){if(role!=='host'||syncQ)return;syncQ=true;queueMicrotask(()=>{syncQ=false;if(role!=='host')return;const room=roomView();
   R.players.forEach(p=>{let g=null;try{g=srv?srv.view(p.id):null}catch(e){console.error(e)}deliver(p.id,{t:'state',room,g})})})}
-function roomView(){return{code,mode,game:R.game,players:R.players.map(p=>({id:p.id,name:p.name,col:p.col,host:!!p.host,off:!!p.off,bal:Math.floor(p.bal||0)}))}}
+function roomView(){return{code,mode,game:R.game,players:R.players.map(p=>({id:p.id,name:p.name,col:p.col,host:!!p.host,off:!!p.off,bal:Math.floor(p.bal||0),tbl:Math.floor(p.tbl||0)})),tour:R.tour}}
 function sysChat(text){bcast({t:'chat',sys:true,text})}
 
 /* API для серверной части игр (работает только у хоста) */
@@ -75,7 +75,7 @@ const API={
   ev:e=>bcast({t:'ev',e}),
   sys:sysChat,
   bal:id=>{const p=API.player(id);return p?p.bal||0:0},
-  wallet(pid,d,stat){const p=API.player(pid);if(p)p.bal=(p.bal||0)+d;deliver(pid,{t:'wallet',d,stat})}};
+  wallet(pid,d,stat){const p=API.player(pid);if(p)p.bal=(p.bal||0)+d;deliver(pid,{t:'wallet',d,stat,tour:R.tour&&!R.tour.done?R.tour.id:null})}};
 
 /* ---------- хост ---------- */
 async function create(){const name=myName();if(!name)return;mode=$('#ol-mode .on').dataset.m;pass=el('ol-pass').value.trim();
@@ -110,13 +110,13 @@ function onConn(c){let ok=false,asked=false,pid=c.peer;const my=SID;
 /* игрок потерял связь: место держим 3 минуты, ждём переподключения */
 function markOff(pid){const p=API.player(pid);if(!p||p.off)return;p.off=Date.now();sysChat(`${p.name} потерял связь — ждём переподключения`);sync()}
 function deny(c,why){try{c.send({t:'deny',why})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},500)}
-function dropPlayer(pid){const p=API.player(pid);if(!p)return;R.players=R.players.filter(x=>x!==p);conns.delete(pid);try{srv&&srv.leave(pid)}catch(e){console.error(e)}sysChat(`${p.name} покинул комнату`);sync()}
+function dropPlayer(pid){const p=API.player(pid);if(!p)return;R.players=R.players.filter(x=>x!==p);setTimeout(checkTour,0);conns.delete(pid);try{srv&&srv.leave(pid)}catch(e){console.error(e)}sysChat(`${p.name} покинул комнату`);sync()}
 function kick(pid){const p=API.player(pid);if(!p||p.host)return;if(!confirm(`Исключить ${p.name} из комнаты?`))return;deliver(pid,{t:'kick'});const c=conns.get(pid);setTimeout(()=>{try{c&&c.close()}catch(e){}dropPlayer(pid)},400)}
 function onMsg(pid,m){const p=API.player(pid);if(!p||!m)return;p.seen=Date.now();if(m.t==='ping')return;
   if(m.t==='chat'){const text=String(m.text||'').slice(0,200).trim();if(text)bcast({t:'chat',name:p.name,col:p.col,text});return}
-  if(m.t==='bal'){p.bal=+m.v||0;sync();return}
-  if(m.t==='act'&&srv)try{srv.act(pid,m)}catch(e){console.error(e)}}
-function setGame(id){if(role!=='host'||R.game===id)return;
+  if(m.t==='bal'){if(R.tour&&!R.tour.done&&R.tour.parts.includes(pid)&&m.tour!==R.tour.id)return;p.bal=+m.v||0;p.tbl=+m.tbl||0;checkTour();sync();return}
+  if(m.t==='act'&&srv){if(R.tour&&!R.tour.done&&!R.tour.parts.includes(pid))return;try{srv.act(pid,m)}catch(e){console.error(e)}}}
+function setGame(id){if(role!=='host'||R.game===id)return;if(R.tour&&!R.tour.done){toast('Во время турнира игру сменить нельзя');return}
   if(srv&&srv.busy&&srv.busy()&&!confirm('Идёт раунд. Сменить игру? Ставки и фишки со стола вернутся игрокам.'))return;
   if(srv)try{srv.stop(true)}catch(e){console.error(e)}
   srv=id?new REG[id].Server(API):null;R.game=id;if(id)sysChat(`Хост выбрал игру: ${REG[id].name}`);sync()}
@@ -166,15 +166,17 @@ function onData(m){if(!m)return;hostSeen=Date.now();switch(m.t){
   case 'welcome':if(m.re&&myId&&m.id===myId){lost=0;lostBanner(false);addChat({sys:true,text:'Связь с хостом восстановлена'});reportBal(true);saveRe();break}
     if(cur&&cur.unmount)cur.unmount();cur=null;curId=null;lost=0;lostBanner(false);myId=m.id;code=m.code;saveRe();enterRoom();addChat({sys:true,text:'Вы вошли в комнату '+code});reportBal(true);break;
   case 'ping':break;
-  case 'state':V=m;renderRoom();break;
+  case 'state':V=m;syncTour(m.room.tour);renderRoom();if(S.tour)reportBal(false);break;
   case 'ev':if(cur&&cur.ev)cur.ev(m.e);break;
   case 'chat':addChat(m);break;
-  case 'wallet':if(m.d){S.bal=Math.round((S.bal+m.d)*100)/100}
+  case 'wallet':if(m.tour&&(!S.tour||S.tour.id!==m.tour))break;if(m.d){S.bal=Math.round((S.bal+m.d)*100)/100}
     if(m.stat){S.st.wager+=m.stat.bet;S.st.won+=m.stat.pay;logBet(m.stat.game,m.stat.bet,m.stat.pay,m.stat.info)}
     renderBal();save();if(m.d>0&&!m.stat)floatText($('#balbox'),'+'+fmt(m.d));reportBal(true);break;
   case 'kick':exitRoom('Хост исключил вас из комнаты');break;
   case 'closed':exitRoom('Хост закрыл комнату');break}}
-function reportBal(force){if(!myId)return;if(!force&&S.bal===lastBal)return;lastBal=S.bal;if(role==='host'){const p=API.player(myId);if(p){p.bal=S.bal;sync()}}else send({t:'bal',v:S.bal})}
+function atTable(){let t=0;try{if(cur&&cur.onExit)t+=+cur.onExit()||0}catch(e){}if(S.tour&&window.soloTable)t+=soloTable()||0;return t}
+function reportBal(force){if(!myId)return;const tbl=atTable(),k=S.bal+'|'+tbl+'|'+(S.tour&&S.tour.id);if(!force&&k===lastBal)return;lastBal=k;tourBar();
+  if(role==='host'){const p=API.player(myId);if(p){if(!(R.tour&&!R.tour.done&&!S.tour&&R.tour.parts.includes(myId))){p.bal=S.bal;p.tbl=tbl}checkTour();sync()}}else send({t:'bal',v:S.bal,tbl,tour:S.tour?S.tour.id:null})}
 setInterval(()=>reportBal(false),2500);
 /* сердцебиение: пинги каждые 4 с. Если вкладка была «заморожена» (свёрнута на телефоне),
    никого не выкидываем, а даём время переподключиться. */
@@ -205,20 +207,88 @@ function renderRoom(){if(!V)return;const r=V.room;
   if(r.game!==curId){if(cur&&cur.unmount)cur.unmount();cur=null;curId=r.game;const box=el('ol-game');box.innerHTML='';
     if(curId&&REG[curId]){cur=new REG[curId].Client(box,{send:m=>send(Object.assign({},m,{t:'act'})),me:()=>myId,room:()=>V&&V.room,isHost:()=>role==='host',player:id=>V&&V.room.players.find(p=>p.id===id)})}
     else box.innerHTML='<div class="ol-wait">'+spin+(role==='host'?'Выберите игру справа':'Хост выбирает игру…')+'</div>'}
-  if(cur&&V.g)cur.render(V.g,r)}
+  if(cur&&V.g)cur.render(V.g,r);renderTour()}
 function renderReqs(){const box=el('ol-reqs');if(!box)return;box.innerHTML=[...reqs].map(([id,q])=>`<div class="olreq"><span>🔔 <b>${esc(q.name)}</b> хочет войти</span><button class="btn sm green" data-acc="${esc(id)}">Впустить</button><button class="btn sm" data-rej="${esc(id)}">Отказать</button></div>`).join('')}
 function addChat(m){const box=el('ol-msgs');if(!box)return;const d=document.createElement('div');d.className='olm'+(m.sys?' sys':'');
   d.innerHTML=m.sys?esc(m.text):`<b style="color:${m.col}">${esc(m.name)}:</b> ${esc(m.text)}`;box.append(d);while(box.children.length>80)box.firstChild.remove();box.scrollTop=box.scrollHeight;
   if(!m.sys&&curPage!=='online'){updNav(true)}else if(!m.sys)SFX.tick(.25)}
 function updNav(unread){const b=$('#nav [data-go="online"]');if(b)b.classList.toggle('ol-live',!!role);if(b&&unread)b.classList.add('ol-unread')}
 
-function exitRoom(msg){try{sessionStorage.removeItem('olRe')}catch(e){}lost=0;const lb=el('ol-lost');if(lb)lb.classList.add('hide');wake(false);if(cur&&cur.onExit){const r=cur.onExit();if(r>0){S.bal+=r;renderBal();save();toast(`Возвращено ${fmt(r)} фишек со стола`)}}
+function exitRoom(msg){restoreTour();try{sessionStorage.removeItem('olRe')}catch(e){}lost=0;const lb=el('ol-lost');if(lb)lb.classList.add('hide');wake(false);if(cur&&cur.onExit){const r=cur.onExit();if(r>0){S.bal+=r;renderBal();save();toast(`Возвращено ${fmt(r)} фишек со стола`)}}
   if(cur&&cur.unmount)cur.unmount();cur=null;curId=null;V=null;cleanup();el('ol-game').innerHTML='';el('ol-players').innerHTML='';
   el('ol-room').classList.add('hide');el('ol-connect').classList.remove('hide');lock(false);status(msg?'ℹ️ '+esc(msg):'');if(msg)toast(msg);updNav()}
 function cleanup(){SID++;if(srv)try{srv.stop(false)}catch(e){}srv=null;
   conns.forEach(c=>{try{c.close()}catch(e){}});conns.clear();reqs.clear();rconns.clear();
   const ms=mqs.splice(0);setTimeout(()=>ms.forEach(c=>{try{c.end()}catch(e){}}),400);if(hostConn&&hostConn.relay)try{hostConn.close()}catch(e){}lost=0;
   const p=peer;peer=null;setTimeout(()=>{try{p&&p.destroy()}catch(e){}},300);hostConn=null;role=null;myId=null;waiting=false;R.players=[];R.game=null}
+
+/* ---------- ТУРНИР: всем по 2000, кто первым наберёт 10000 — победил ----------
+   Настоящие фишки откладываются (S.tourSave) и возвращаются после турнира. */
+const TOUR_START=2000,TOUR_GOAL=10000,TOUR_MIN=10;
+const TMODES={holdem:'♠️ Холдем за одним столом',blackjack:'🃏 Блэкджек за одним столом',solo:'🎰 Соло — любые игры'};
+let tMode='holdem';
+function standings(t,players){return t.parts.map(id=>{const p=players.find(x=>x.id===id);return{id,name:p?p.name:'(ушёл)',col:p?p.col:'#777',tot:p?Math.floor((p.bal||0)+(p.tbl||0)):0,gone:!p,out:t.out.includes(id)}})
+  .sort((a,b)=>(a.out||a.gone)-(b.out||b.gone)||b.tot-a.tot)}
+/* хост */
+function startTour(mode){if(role!=='host'||(R.tour&&!R.tour.done))return;if(R.players.length<2){toast('Для турнира нужно минимум 2 игрока в комнате');return}
+  if(srv&&srv.busy&&srv.busy()&&!confirm('Идёт раунд. Начать турнир? Ставки со стола вернутся игрокам.'))return;
+  if(srv)try{srv.stop(true)}catch(e){console.error(e)}srv=null;R.game=null;R.tour=null;sync();
+  const my=SID;setTimeout(()=>{if(my!==SID||role!=='host')return;   // сначала доходят возвраты ставок, потом стартует турнир
+    R.tour={id:Date.now().toString(36)+rint(1e6).toString(36),mode,start:TOUR_START,goal:TOUR_GOAL,parts:R.players.map(p=>p.id),out:[],winner:null,done:false};
+    R.players.forEach(p=>{p.bal=TOUR_START;p.tbl=0;delete tWin[p.id];delete tLow[p.id]});R.game=mode==='solo'?null:mode;srv=R.game?new REG[R.game].Server(API):null;
+    sysChat(`🏆 Турнир начался! ${TMODES[mode]}. У всех по ${fmt(TOUR_START)} фишек, кто первым наберёт ${fmt(TOUR_GOAL)} — победил.`);SFX.coin();sync()},150)}
+function endTour(w){const t=R.tour;if(!t||t.done)return;t.done=true;t.winner=w||null;const p=w&&API.player(w);t.wname=p?p.name:'';t.final=standings(t,R.players);
+  if(srv){try{srv.stop(false)}catch(e){}srv=R.game?new REG[R.game].Server(API):null}
+  sysChat(w?`🏆 ${t.wname} выигрывает турнир!`:'Турнир завершён');sync()}
+/* сообщения о деньгах и о столе приходят не одновременно — решение принимаем, только если состояние держится какое-то время */
+const tWin={},tLow={};
+function checkTour(){const t=R.tour;if(role!=='host'||!t||t.done)return;let ch=false;const now=Date.now();
+  for(const id of t.parts){const p=API.player(id);if(!p||t.out.includes(id))continue;const tot=(p.bal||0)+(p.tbl||0);
+    if(tot>=t.goal){tWin[id]=tWin[id]||now;if(now-tWin[id]>=4000){endTour(id);return}}else delete tWin[id];
+    if(tot>=TOUR_MIN)delete tLow[id];else{tLow[id]=tLow[id]||now;if(now-tLow[id]<20000)continue;t.out.push(id);sysChat(`${p.name} выбывает из турнира — фишки закончились`);ch=true}}
+  const alive=t.parts.filter(id=>API.player(id)&&!t.out.includes(id));
+  if(alive.length<=1){endTour(alive[0]||null);return}
+  if(ch)sync()}
+/* у каждого игрока: переключение на турнирные фишки и обратно */
+function restoreTour(){if(!S.tour)return;if(window.soloLeave)soloLeave();S.bal=S.tourSave!=null?S.tourSave:S.bal;S.tour=null;S.tourSave=null;renderBal();save();tourBar()}
+function syncTour(t){
+  if(S.tour&&(!t||t.id!==S.tour.id))restoreTour();
+  if(t&&!t.done&&myId&&t.parts.includes(myId)&&!S.tour){if(window.soloLeave)soloLeave();
+    S.tourSave=S.bal;S.tour={id:t.id,goal:t.goal,mode:t.mode};S.bal=t.start;renderBal();save();
+    toast(`🏆 Турнир! У вас ${fmt(t.start)} фишек — наберите ${fmt(t.goal)}`);SFX.coin();
+    if(t.mode==='solo')setTimeout(()=>toast('Соло-турнир: играйте в любые игры из меню. Ваши обычные фишки отложены до конца турнира'),1600);
+    reportBal(true)}
+  if(t&&t.done&&S.tour&&S.tour.id===t.id){const won=t.winner===myId;restoreTour();if(won){S.st.tourWins=(S.st.tourWins||0)+1;save()}showTourResult(t,won)}
+  tourBar()}
+function showTourResult(t,won){let m=el('tour-res');if(!m){m=document.createElement('div');m.className='modal';m.id='tour-res';document.body.append(m);m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-tclose]'))m.classList.remove('on')})}
+  const rows=(t.final||[]).map((r,i)=>`<div class="tour-row${r.id===myId?' me':''}${r.out||r.gone?' out':''}"><span class="tr-n">${i===0&&r.id===t.winner?'🏆':i+1}</span><b style="color:${r.col}">${esc(r.name)}</b><span class="tr-v">${r.out?'выбыл':fmt(r.tot)}</span><i style="width:${Math.min(100,r.tot/t.goal*100)}%"></i></div>`).join('');
+  m.innerHTML=`<div class="mbox tour-res"><h2>${won?'🏆 Вы выиграли турнир!':t.winner?'🏆 Победил '+esc(t.wname):'Турнир завершён'}</h2><div class="tour-list">${rows}</div><p class="sub">Ваши обычные фишки возвращены на баланс.</p><button class="btn primary lg" data-tclose>Отлично</button></div>`;
+  m.classList.add('on');if(won){FX.rain(160);SFX.big&&SFX.big()}else SFX.lose&&SFX.lose()}
+/* панель турнира в комнате */
+function renderTour(){const box=el('ol-tour');if(!box||!V)return;const t=V.room.tour,host=role==='host';let h;
+  if(!t)h=`<h3>🏆 Турнир</h3><p class="sub">Каждому — ${fmt(TOUR_START)} турнирных фишек. Кто первым наберёт <b>${fmt(TOUR_GOAL)}</b>, тот победил. Обычные фишки на время турнира откладываются.</p>`+
+    (host?`<div class="tour-modes">${Object.entries(TMODES).map(([k,v])=>`<button class="btn sm${k===tMode?' on':''}" data-tm="${k}">${v}</button>`).join('')}</div><button class="btn primary" id="tour-start">Начать турнир</button>`:'<p class="sub">Запустить турнир может хост комнаты.</p>');
+  else{const rows=t.done&&t.final?t.final:standings(t,V.room.players);
+    h=`<h3>🏆 Турнир</h3><div class="sub">${TMODES[t.mode]} · цель ${fmt(t.goal)}</div>`+(t.done?`<div class="tour-win">${t.winner?'Победитель: <b>'+esc(t.wname)+'</b> 🏆':'Турнир завершён'}</div>`:'')+
+      '<div class="tour-list">'+rows.map((r,i)=>`<div class="tour-row${r.id===myId?' me':''}${r.out||r.gone?' out':''}"><span class="tr-n">${i+1}</span><b style="color:${r.col}">${esc(r.name)}</b><span class="tr-v">${r.out?'выбыл':r.gone?'ушёл':fmt(r.tot)}</span><i style="width:${Math.min(100,r.tot/t.goal*100)}%"></i></div>`).join('')+'</div>'+
+      (host?(t.done?'<button class="btn primary" id="tour-new">Новый турнир</button>':'<button class="btn sm" id="tour-stop">Завершить досрочно</button>'):'')+
+      (!t.done&&myId&&!t.parts.includes(myId)?'<p class="sub">Вы зашли после начала турнира — можно только смотреть.</p>':'')}
+  if(renderTour.k!==h){renderTour.k=h;box.innerHTML=h}
+  if(!curId){const solo=t&&!t.done&&t.mode==='solo',g=el('ol-game'),k=solo?'solo':'wait';
+    if(g.dataset.k!==k){g.dataset.k=k;g.innerHTML=solo?`<div class="ol-wait tour-solo"><div style="font-size:42px">🎰</div><h3>Соло-турнир</h3><p>Играйте в любые игры из меню своими турнирными фишками. Кто первым наберёт ${fmt(t.goal)}, тот победил. Таблица лидеров — справа.</p><div class="row center">${['roulette','blackjack','slots','crash','mines','dice','durak'].map(id=>{const G=GAMES.find(x=>x.id===id);return G?`<button class="btn sm" data-go="${id}">${G.ic} ${G.n}</button>`:''}).join('')}</div></div>`:'<div class="ol-wait">'+spin+(role==='host'?'Выберите игру справа':'Хост выбирает игру…')+'</div>'}}
+  else el('ol-game').dataset.k=''}
+/* полоска турнира под меню — видна на всех страницах */
+function tourBar(){const b=$('#tour-bar');if(!b)return;$('#balbox').classList.toggle('tour',!!S.tour);if(!S.tour){b.classList.add('hide');return}
+  const mine=S.bal+atTable();let lead='';const t=V&&V.room.tour;
+  if(t&&t.id===S.tour.id){const r=standings(t,V.room.players).find(x=>x.id!==myId&&!x.out&&!x.gone);if(r)lead=`лучший соперник: ${esc(r.name)} — ${fmt(r.tot)}`}
+  const h=`<span class="tb-t">🏆 Турнир</span><b>${fmt(Math.floor(mine))} / ${fmt(S.tour.goal)}</b><span class="tb-l">${lead}</span><i style="width:${Math.min(100,mine/S.tour.goal*100)}%"></i>`;
+  if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}b.classList.remove('hide')}
+setInterval(checkTour,1000);
+{const rb=renderBal;renderBal=function(){rb();if(S.tour){tourBar();if(myId)setTimeout(()=>reportBal(false),0)}}}
+document.addEventListener('click',e=>{const m=e.target.closest('[data-tm]');if(m){tMode=m.dataset.tm;renderTour.k=null;renderTour();SFX.click()}
+  if(e.target.closest('#tour-start'))startTour(tMode);
+  if(e.target.closest('#tour-stop')&&R.tour&&confirm('Завершить турнир сейчас? Победит тот, у кого больше фишек.')){const r=standings(R.tour,R.players).find(x=>!x.out&&!x.gone);endTour(r?r.id:null)}
+  if(e.target.closest('#tour-new')&&role==='host'){R.tour=null;sync()}});
 
 /* ---------- UI ---------- */
 el('ol-name').value=S.olName||('Игрок'+(100+rint(900)));
@@ -228,6 +298,7 @@ function checkJoin(){const jm=location.hash.match(/^#join-([A-Za-z0-9]{6})$/);if
 checkJoin();window.addEventListener('hashchange',checkJoin);
 $('#ol-mode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;$$('#ol-mode button').forEach(x=>x.classList.toggle('on',x===b));el('ol-pass').classList.toggle('hide',b.dataset.m!=='pass');el('ol-mode-note').textContent=b.dataset.m==='pass'?'Войти смогут только те, кто знает код и пароль.':'Каждый запрос на вход вы одобряете вручную.';SFX.click()};
 el('ol-create').onclick=create;el('ol-join').onclick=()=>join();
+try{if(S.tour&&!sessionStorage.getItem('olRe'))setTimeout(restoreTour,0)}catch(e){}
 try{const re=JSON.parse(sessionStorage.getItem('olRe')||'null');if(re&&Date.now()-re.t<600000&&/^[A-Z0-9]{6}$/.test(re.cd)&&re.tok){el('ol-code').value=re.cd;el('ol-jpass').value=re.pw||'';
   setTimeout(()=>{if(typeof go==='function')go('online');toast('Возвращаемся в комнату '+re.cd+'…');join(re.tok)},400)}}catch(e){}
 el('ol-code').oninput=e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');

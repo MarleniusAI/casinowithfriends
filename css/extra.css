@@ -294,3 +294,20 @@
 
 .ol-lost{display:flex;align-items:center;gap:10px;padding:10px 14px;margin-bottom:12px;border-radius:12px;background:rgba(255,170,60,.14);border:1px solid rgba(255,170,60,.5);color:#ffd59a;font-weight:600}
 .oloff{margin-left:4px;font-size:13px}
+
+/* ===== Турнир ===== */
+.tour-bar{position:relative;max-width:1240px;margin:0 auto 6px;display:flex;align-items:center;gap:12px;padding:7px 14px;border-radius:12px;background:linear-gradient(90deg,#3a2a06,#1b1607);border:1px solid rgba(245,197,66,.45);cursor:pointer;overflow:hidden;font-size:14px}
+.tour-bar b{color:var(--gold)}.tour-bar .tb-l{color:#d9cfae;font-size:12.5px;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tour-bar i{position:absolute;left:0;bottom:0;height:3px;background:var(--gold);transition:width .5s}
+#balbox.tour{border-color:var(--gold);box-shadow:0 0 0 1px rgba(245,197,66,.5)}#balbox.tour::before{content:"🏆";margin-right:4px}
+.ol-tour h3{margin-top:0}.tour-modes{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.tour-modes .btn.on{background:var(--gold);color:#000;border-color:var(--gold)}
+.tour-list{display:flex;flex-direction:column;gap:5px;margin:8px 0 10px}
+.tour-row{position:relative;display:flex;align-items:center;gap:8px;padding:7px 10px 9px;border-radius:10px;background:var(--panel2);overflow:hidden;font-size:14px}
+.tour-row.me{outline:1px solid var(--gold)}.tour-row.out{opacity:.45}
+.tour-row .tr-n{width:20px;text-align:center;color:var(--mut);font-weight:700}.tour-row .tr-v{margin-left:auto;font-weight:700}
+.tour-row i{position:absolute;left:0;bottom:0;height:3px;background:linear-gradient(90deg,#c99a00,var(--gold));transition:width .5s}
+.tour-win{margin:8px 0;padding:8px 10px;border-radius:10px;background:rgba(245,197,66,.14);color:var(--gold)}
+.tour-res{text-align:center}.tour-res h2{margin:0 0 6px}.tour-res .tour-list{text-align:left}
+.tour-solo{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:30px 16px}.tour-solo .row{flex-wrap:wrap;gap:6px}
+@media (max-width:600px){.tour-bar{margin:0 10px 6px;font-size:13px;gap:8px;padding:6px 10px}.tour-bar .tb-l{display:none}}

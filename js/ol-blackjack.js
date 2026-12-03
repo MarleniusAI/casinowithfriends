@@ -1,6 +1,6 @@
 /* ОНЛАЙН-БЛЭКДЖЕК: общий стол до 5 боксов, один дилер. 6 колод, дилер стоит на всех 17, BJ 3:2, удвоение на 2 картах. */
 (()=>{
-const BET_MS=15000,TURN_MS=25000,RES_MS=6000,SEATS=5;
+const BET_MS=15000,TURN_MS=25000,RES_MS=3500,SEATS=5;
 const cv=c=>c.r==='A'?11:'JQK'.includes(c.r)||c.r==='10'?10:+c.r;
 function hv(cs){let t=0,a=0;for(const c of cs){if(!c)continue;t+=cv(c);if(c.r==='A')a++}while(t>21&&a){t-=10;a--}return{t,soft:a>0}}
 const isBJ=cs=>cs.length===2&&cs[0]&&cs[1]&&hv(cs).t===21;

@@ -118,15 +118,15 @@ function renderBal(){S.bal=Math.round(S.bal*100)/100;const from=shownBal,to=S.ba
   restartAnim($('#balbox'),to>from?'up':'down');$('#balbox').classList.remove(to>from?'down':'up');
   const id=++renderBal.id;tween(650,e=>{if(id===renderBal.id)el.textContent=fmt(Math.round(lerp(from,to,e)*100)/100)}).then(()=>{if(id===renderBal.id)el.textContent=fmt(to)})}
 renderBal.id=0;
-function canBet(a){if(!(a>0)){toast('Укажите ставку больше нуля');return false}if(a>S.bal+1e-9){toast('Недостаточно фишек. Загляните в бонусы 🎁');shake($('#balbox'));return false}return true}
-function take(a){S.bal-=a;S.st.wager+=a;renderBal();save()}
-function give(a){if(a<=0)return;S.bal+=a;S.st.won+=a;renderBal();save()}
+function canBet(a){if(!(a>0)){toast('Укажите ставку больше нуля');return false}if(a>S.bal+1e-9){toast(S.tour?'Недостаточно турнирных фишек':'Недостаточно фишек. Загляните в бонусы 🎁');shake($('#balbox'));return false}return true}
+function take(a){S.bal-=a;if(!S.tour)S.st.wager+=a;renderBal();save()}
+function give(a){if(a<=0)return;S.bal+=a;if(!S.tour)S.st.won+=a;renderBal();save()}
 function logBet(game,bet,pay,info,{quiet=false}={}){
   pay=Math.round(pay*100)/100;
-  S.hist.unshift({t:Date.now(),game,bet,pay,info});if(S.hist.length>50)S.hist.length=50;
-  S.st.games++;if(pay-bet>S.st.best)S.st.best=pay-bet;
+  S.hist.unshift({t:Date.now(),game:(S.tour?'🏆 ':'')+game,bet,pay,info});if(S.hist.length>50)S.hist.length=50;
+  if(!S.tour){S.st.games++;if(pay-bet>S.st.best)S.st.best=pay-bet;
   const g=S.per[game]||(S.per[game]={w:0,p:0,n:0});g.w+=bet;g.p+=pay;g.n++;
-  S.bh.push(Math.round(S.bal));if(S.bh.length>300)S.bh.splice(0,S.bh.length-300);
+  S.bh.push(Math.round(S.bal));if(S.bh.length>300)S.bh.splice(0,S.bh.length-300)}
   save();
   if(pay>bet&&!quiet){const m=pay/bet;if(m>=10&&pay-bet>=200)bigWin(pay,m);else{SFX.win();floatText($('#balbox'),'+'+fmt(pay-bet))}}
   if(typeof renderProfile==='function'&&curPage==='profile')renderProfile();
@@ -171,7 +171,7 @@ function setCardFace(el,c){const f=el.querySelector('.front');f.className='face 
 async function dealTo(box,c,{down=false,from=null}={}){
   const el=makeCard(c,true);box.append(el);
   if(from){const a=from.getBoundingClientRect(),b=el.getBoundingClientRect();el.style.setProperty('--fx',(a.left+a.width/2-b.left-b.width/2)+'px');el.style.setProperty('--fy',(a.top+a.height/2-b.top-b.height/2)+'px')}
-  el.classList.add('dealing');SFX.card();await sleep(400);
+  el.classList.add('dealing');SFX.card();await sleep(320);
   if(!down){el.classList.remove('down');SFX.flip();await sleep(240)}
   return el}
 async function sweep(...boxes){const cs=boxes.flatMap(b=>$$('.card3d',b));if(!cs.length)return;cs.forEach((c,i)=>{c.style.transitionDelay=i*30+'ms';c.classList.add('sweep')});SFX.card();await sleep(420+cs.length*30);boxes.forEach(b=>b.innerHTML='')}
