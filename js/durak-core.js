@@ -107,31 +107,32 @@ class View{
   clickTarget(ti){const c=this.sel;this.sel=null;if(this.targets(c).includes(ti)){SFX.card();this.h.act({a:'defend',ti,c})}else this.render(this.v)}
   render(v,extra={}){this.v=v;const B=this.box,me=v.me,r=this.role(v),tr=v.trump;
     if(v.seq<this.lastSeq||extra.reset){this.seen.clear()}this.lastSeq=v.seq;
+    const J=JSON.stringify,sk=this.sel?this.key(this.sel):'';this._s=this._s||{};const chg=(k,val)=>{const s=J(val);if(this._s[k]===s&&!extra.reset)return false;this._s[k]=s;return true};
     // соперники
-    const opp=$('.dk-opps',B);opp.innerHTML='';const n=v.players.length;
+    if(chg('o',[v.players,v.att,v.def,v.taking,v.over,v.durak,v.table.length,me])){const opp=$('.dk-opps',B);opp.innerHTML='';const n=v.players.length;
     for(let k=1;k<=n;k++){const i=me<0?k-1:(me+k)%n;if(i===me)continue;const p=v.players[i];if(!p)continue;
       const d=document.createElement('div');d.className='dk-opp'+(i===v.att&&v.table.length===0&&!v.over?' turn':'')+(i===v.def&&!v.over?' def':'')+(p.out?' out':'');
       if(p.col)d.style.setProperty('--c',p.col);
       const tag=p.out?(v.durak===p.id?'🤡 Дурак':'Вышел'):i===v.def?(v.taking?'Берёт':'Отбивается'):i===v.att?'Ходит':p.passed?'Бито':'';
       d.innerHTML=`<div class="dk-backs"></div><div class="dk-oname"><span class="dk-av">${p.av||OL_ESC(p.name[0]||'?')}</span><b>${OL_ESC(p.name)}</b><i>${p.n}</i></div>${tag?`<div class="dk-tag">${tag}</div>`:''}`;
-      const bk=$('.dk-backs',d);for(let j=0;j<Math.min(p.n,8);j++)bk.append(makeCard(null,true));opp.append(d)}
+      const bk=$('.dk-backs',d);for(let j=0;j<Math.min(p.n,8);j++)bk.append(makeCard(null,true));opp.append(d)}}
     // колода и козырь
-    const tc=$('.dk-trump',B);tc.innerHTML='';tc.append(makeCard(v.trumpCard));tc.classList.toggle('gone',v.deck===0);
+    if(chg('k',[v.trumpCard,v.deck,v.discard])){const tc=$('.dk-trump',B);tc.innerHTML='';tc.append(makeCard(v.trumpCard));tc.classList.toggle('gone',v.deck===0);
     $('.dk-deck .dk-pile',B).classList.toggle('hide',v.deck<=1);$('.dk-dn',B).textContent=v.deck?v.deck:SUIT_NAME[tr];
     $('.dk-deck',B).title='Козырь: '+SUIT_NAME[tr];
-    $('.dk-bito',B).classList.toggle('hide',!v.discard);$('.dk-bito span',B).textContent='Бито: '+v.discard;
+    $('.dk-bito',B).classList.toggle('hide',!v.discard);$('.dk-bito span',B).textContent='Бито: '+v.discard}
     // стол
-    const f=$('.dk-field',B);f.innerHTML='';
+    if(chg('f',[v.table,sk,v.over])){const f=$('.dk-field',B);f.innerHTML='';
     v.table.forEach((t,i)=>{const pr=document.createElement('div');pr.className='dk-pair';pr.dataset.i=i;
       if(this.sel&&!t.d&&beats(this.sel,t.a,tr))pr.classList.add('target');
       pr.append(this.card(t.a,'dk-a'));if(t.d)pr.append(this.card(t.d,'dk-d'));f.append(pr)});
-    if(!v.table.length&&!v.over)f.innerHTML=`<div class="dk-empty">Козырь — ${SUIT_NAME[tr]} ${tr}</div>`;
+    if(!v.table.length&&!v.over)f.innerHTML=`<div class="dk-empty">Козырь — ${SUIT_NAME[tr]} ${tr}</div>`}
     // моя рука
-    const H=$('.dk-hand',B);H.innerHTML='';
+    if(chg('h',[v.hand,v.can,r,v.taking,sk,v.table,v.over])){const H=$('.dk-hand',B);H.innerHTML='';
     const hand=v.hand.slice().sort((a,b)=>(a.s===tr)-(b.s===tr)||SUITS.indexOf(a.s)-SUITS.indexOf(b.s)||dv(a)-dv(b));this.hand=hand;
     hand.forEach((c,i)=>{let ok=false;if(r==='att')ok=v.can.some(x=>same(x,c));else if(r==='def'&&!v.taking)ok=this.targets(c).length>0;
       const el=this.card(c,(ok?'ok':'')+(this.sel&&same(this.sel,c)?' sel':'')+(c.s===tr?' tr':''));el.dataset.i=i;H.append(el)});
-    H.style.setProperty('--n',hand.length);
+    H.style.setProperty('--n',hand.length)}
     const mp=me>=0?v.players[me]:null;
     $('.dk-myname',B).innerHTML=mp?`<b>${OL_ESC(mp.name)}</b>${me===v.def&&!v.over?`<span class="dk-tag">${v.taking?'Вы берёте':'Вы отбиваетесь'}</span>`:me===v.att&&!v.over?'<span class="dk-tag">Ваш ход</span>':''}`:'';
     // кнопки

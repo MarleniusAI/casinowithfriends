@@ -7,7 +7,7 @@ code{background:#0d1220;padding:1px 5px;border-radius:4px}
 .center{text-align:center;justify-content:center}
 
 /* ---------- шапка ---------- */
-header{position:sticky;top:0;z-index:30;background:rgba(10,13,24,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:30;background:rgba(10,13,24,.97);border-bottom:1px solid var(--line)}
 .top{display:flex;align-items:center;gap:10px;padding:10px 20px 8px;max-width:1240px;margin:auto}
 .logo{font-weight:900;font-size:22px;letter-spacing:1px;color:var(--gold);cursor:pointer;text-shadow:0 0 18px rgba(245,197,66,.4)}
 .logo span{color:#fff}
@@ -29,7 +29,10 @@ nav button.on{color:#fff;background:var(--panel2);border-color:var(--line);box-s
 .btn:active:not(:disabled){transform:scale(.95)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .btn.primary{background:linear-gradient(180deg,#ffe066,#f0b400);color:#241a00;border:0;box-shadow:0 4px 16px rgba(245,197,66,.3),inset 0 -2px 0 rgba(0,0,0,.2)}
-.btn.green{background:linear-gradient(180deg,#4be38f,#17a85a);color:#04220f;border:0;box-shadow:0 4px 18px rgba(61,220,132,.4);animation:glowG 1s infinite alternate}
+.btn.green{background:linear-gradient(180deg,#4be38f,#17a85a);color:#04220f;border:0;box-shadow:0 4px 18px rgba(61,220,132,.4)}
+.btn.green::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 4px 28px rgba(61,220,132,.75);opacity:0;animation:pulseO 2s ease-in-out infinite;pointer-events:none;will-change:opacity}
+.btn.green:disabled::after{animation:none}
+@keyframes pulseO{50%{opacity:1}}
 @keyframes glowG{to{box-shadow:0 4px 28px rgba(61,220,132,.75)}}
 .btn.primary:hover:not(:disabled),.btn.green:hover:not(:disabled){filter:brightness(1.08)}
 .btn.sm{padding:6px 10px;font-size:13px}
@@ -197,8 +200,8 @@ table.pt tr.hl td{background:rgba(245,197,66,.25);animation:rowHl .5s ease-in-ou
 .sym{height:var(--sh);display:flex;align-items:center;justify-content:center;font-size:54px;transition:background .3s}
 .sym span{display:inline-block}
 .sym.win{background:radial-gradient(circle,rgba(255,216,77,.6),transparent 70%)}
-.sym.win span{animation:symWin .45s ease-in-out infinite alternate}
-@keyframes symWin{to{transform:scale(1.22) rotate(-6deg);filter:drop-shadow(0 0 10px #ffd84d)}}
+.sym.win span{filter:drop-shadow(0 0 10px #ffd84d);will-change:transform;animation:symWin .45s ease-in-out infinite alternate}
+@keyframes symWin{to{transform:scale(1.22) rotate(-6deg)}}
 .lines{position:absolute;left:10px;top:10px;width:calc(100% - 20px);height:calc(100% - 20px);pointer-events:none;z-index:3;overflow:visible}
 .lines polyline{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:1400;stroke-dashoffset:1400;animation:lineDraw .7s ease-out forwards;filter:drop-shadow(0 0 5px currentColor)}
 @keyframes lineDraw{to{stroke-dashoffset:0}}
@@ -295,8 +298,9 @@ table.pt tr.hl td{background:rgba(245,197,66,.25);animation:rowHl .5s ease-in-ou
 .seg button.on{background:var(--gold);color:#000;font-weight:700}
 
 /* ---------- лобби ---------- */
-.hero{position:relative;overflow:hidden;border-radius:24px;padding:40px;background:linear-gradient(120deg,#3b1670,#1b3a8a 55%,#0d6a3c);background-size:200% 200%;animation:heroBg 14s ease infinite;margin-bottom:26px;min-height:270px}
-@keyframes heroBg{50%{background-position:100% 50%}}
+.hero{position:relative;overflow:hidden;border-radius:24px;padding:40px;background:#2a2470;margin-bottom:26px;min-height:270px}
+.hero::before{content:"";position:absolute;top:0;bottom:0;left:0;width:200%;background:linear-gradient(120deg,#3b1670,#1b3a8a 55%,#0d6a3c);animation:heroMove 7s ease-in-out infinite alternate;will-change:transform;pointer-events:none}
+@keyframes heroMove{to{transform:translateX(-50%)}}
 .hero-txt{position:relative;z-index:2;max-width:620px}
 .eyebrow{color:var(--gold);font-weight:800;letter-spacing:2px;font-size:12px;text-transform:uppercase}
 .hero h1{font-size:38px;margin:8px 0 10px;line-height:1.15}
@@ -350,7 +354,8 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:20px 16px 30px;
 .day{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 2px;text-align:center;font-size:12px;color:var(--mut)}
 .day b{display:block;font-size:13px;color:var(--gold);margin-top:3px}
 .day.done{background:#14402a;border-color:var(--win);color:#bff5d6}
-.day.today{border-color:var(--gold);color:#fff;animation:dayGlow 1.2s infinite alternate}
+.day.today{position:relative;border-color:var(--gold);color:#fff}
+.day.today::after{content:"";position:absolute;inset:-1px;border-radius:inherit;box-shadow:0 0 18px rgba(245,197,66,.6);opacity:0;animation:pulseO 2.4s ease-in-out infinite;pointer-events:none;will-change:opacity}
 @keyframes dayGlow{to{box-shadow:0 0 18px rgba(245,197,66,.6)}}
 .refill{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
 .bigwin{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(40,20,0,.75),rgba(0,0,0,.88));cursor:pointer;overflow:hidden}
@@ -399,3 +404,13 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:20px 16px 30px;
 .rl-board.vert .cell.o{font-size:11px}
 .rl-board.vert .cell[data-k^=d],.rl-board.vert .cell[data-k=low],.rl-board.vert .cell[data-k=even],.rl-board.vert .cell[data-k=odd],.rl-board.vert .cell[data-k=high]{writing-mode:vertical-rl;transform:rotate(180deg)}
 @media (max-width:420px){.logo span{display:none}.top{gap:5px}.top .btn.sm{padding:6px 7px}}
+
+/* ===== Отзывчивость на сенсорных экранах ===== */
+html{-webkit-tap-highlight-color:transparent}
+button,.btn,.chip,.cell,.gcard,.card3d,[data-go],.seg button,.kn,.pkc,.dk-pair,.orc,.tile,input[type=range]{touch-action:manipulation}
+@media (hover:none){
+  .gcard:hover{transform:none;box-shadow:none}.gcard:hover .ic{transform:none}.gcard:hover::after{transform:translateX(-100%)}
+  .gcard:active{transform:scale(.97);transition-duration:.08s}
+  .chip:active{transform:scale(.92)}
+}
+@media (max-width:900px){.modal{backdrop-filter:none;background:rgba(3,5,12,.82)}}
