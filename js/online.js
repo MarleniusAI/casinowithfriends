@@ -23,6 +23,42 @@ function lock(b){['ol-create','ol-join'].forEach(i=>el(i).disabled=b)}
 function myName(){const n=el('ol-name').value.trim().slice(0,16);if(!n){toast('Введите имя');shake(el('ol-name'));return null}S.olName=n;save();return n}
 function openPeer(id){return new Promise((res,rej)=>{const p=id?new Peer(id,{debug:0}):new Peer({debug:0});p.once('open',()=>res(p));p.once('error',e=>{try{p.destroy()}catch(x){}rej(e)})})}
 
+/* ---------- запасной канал: публичный MQTT-брокер по wss ----------
+   Если браузеры не могут соединиться напрямую (мобильный интернет, строгий NAT),
+   сообщения идут через брокер. Объект RConn повторяет интерфейс соединения PeerJS. */
+const BROKERS=['wss://test.mosquitto.org:8081/mqtt','wss://broker.emqx.io:8084/mqtt'],RT='lvc-casino-v1/';
+const mqs=[],rconns=new Map();
+function loadMqtt(){if(window.mqtt)return Promise.resolve();return new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js';s.onload=res;s.onerror=()=>{s.remove();rej({type:'load'})};document.head.append(s)})}
+function mq(url){return new Promise((res,rej)=>{let ok=false;const c=mqtt.connect(url,{connectTimeout:7000,reconnectPeriod:3000,keepalive:30,clean:true});
+  c.once('connect',()=>{ok=true;res(c)});c.on('error',()=>{});setTimeout(()=>{if(!ok){try{c.end(true)}catch(x){}rej({type:'timeout'})}},8000)})}
+class RConn{constructor(cli,peerId,out,self){this.cli=cli;this.peer=peerId;this.out=out;this.self=self;this.open=false;this.closed=false;this.h={};this.relay=true}
+  on(ev,fn){(this.h[ev]||(this.h[ev]=[])).push(fn);return this}
+  emit(ev,a){(this.h[ev]||[]).forEach(fn=>{try{fn(a)}catch(e){console.error(e)}})}
+  pub(x){try{this.cli.publish(this.out,JSON.stringify(Object.assign({from:this.self},x)))}catch(e){}}
+  send(m){if(this.open)this.pub({k:'d',m})}
+  close(){if(this.closed)return;this.pub({k:'x'});this.gone()}
+  gone(){if(this.closed&&!this.open)return;this.closed=true;this.open=false;this.emit('close')}}
+const rid=()=>'r-'+Array.from({length:12},()=>'abcdefghijkmnopqrstuvwxyz23456789'[rint(33)]).join('');
+function parse(buf){try{return JSON.parse(buf.toString())}catch(e){return null}}
+/* хост слушает все брокеры; true — если подключился хотя бы к одному */
+function hostRelay(my){return loadMqtt().then(()=>new Promise(res=>{let left=BROKERS.length,any=false;
+  BROKERS.forEach(url=>mq(url).then(cli=>{if(my!==SID){cli.end(true);return}mqs.push(cli);any=true;res(true);
+    cli.subscribe(RT+code+'/h');
+    cli.on('message',(t,buf)=>{if(my!==SID)return;const x=parse(buf);if(!x)return;const id=String(x.from||'');if(!/^r-[a-z0-9]{12}$/.test(id))return;let c=rconns.get(id);
+      if(x.k==='o'){if(c&&!c.closed&&c.cli===cli){c.pub({k:'a'});return}c=new RConn(cli,id,RT+code+'/g/'+id,'host');c.open=true;rconns.set(id,c);c.on('close',()=>{if(rconns.get(id)===c)rconns.delete(id)});c.pub({k:'a'});onConn(c)}
+      else if(c&&c.cli===cli){if(x.k==='d')c.emit('data',x.m);else if(x.k==='x')c.gone()}})})
+  .catch(()=>{}).finally(()=>{if(--left===0&&!any)res(false)}))})).catch(()=>false)}
+/* гость: пробует брокеры по очереди, ждёт ответа хоста */
+async function guestRelay(cd,my){await loadMqtt();
+  for(const url of BROKERS){if(my!==SID)return null;let cli;try{cli=await mq(url)}catch(e){continue}
+    if(my!==SID){cli.end(true);return null}
+    const id=rid(),c=new RConn(cli,'host',RT+cd+'/h',id);
+    const ok=await new Promise(res=>{cli.subscribe(RT+cd+'/g/'+id,()=>c.pub({k:'o'}));
+      cli.on('message',(t,buf)=>{const x=parse(buf);if(!x||x.from!=='host')return;if(x.k==='a'){if(!c.open){c.open=true;res(true)}}else if(x.k==='d')c.emit('data',x.m);else if(x.k==='x')c.gone()});
+      setTimeout(()=>res(false),7000)});
+    if(ok){mqs.push(cli);return c}try{cli.end(true)}catch(e){}}
+  return null}
+
 /* ---------- транспорт ---------- */
 function deliver(pid,m){if(pid===myId){const s=SID;setTimeout(()=>{if(s===SID)onData(m)},0);return}const c=conns.get(pid);if(c&&c.open)try{c.send(m)}catch(e){}}
 function bcast(m){R.players.forEach(p=>deliver(p.id,m))}
@@ -45,13 +81,15 @@ const API={
 async function create(){const name=myName();if(!name)return;mode=$('#ol-mode .on').dataset.m;pass=el('ol-pass').value.trim();
   if(mode==='pass'&&pass.length<3){toast('Пароль — минимум 3 символа');shake(el('ol-pass'));return}
   lock(true);status(spin+'Создаём комнату…');const my=++SID;
-  try{await loadPeer();let tries=0;for(;;){code=genCode();try{peer=await openPeer(PFX+code);break}catch(e){if(e.type!=='unavailable-id'||++tries>3)throw e}}}
-  catch(e){if(my!==SID)return;lock(false);status('⚠️ '+errText(e),'err');cleanup();return}
-  if(my!==SID){try{peer.destroy()}catch(e){}return}
+  let perr=null;try{await loadPeer();let tries=0;for(;;){code=genCode();try{peer=await openPeer(PFX+code);break}catch(e){if(e.type!=='unavailable-id'||++tries>3)throw e}}}
+  catch(e){perr=e;peer=null;code=genCode()}
+  if(my!==SID){try{peer&&peer.destroy()}catch(e){}return}
+  const relayUp=hostRelay(my);
+  if(perr){status(spin+'Прямые соединения недоступны — включаем запасной канал…');if(!await relayUp){if(my!==SID)return;lock(false);status('⚠️ '+errText(perr),'err');cleanup();return}if(my!==SID)return}
   role='host';myId='host';R.players=[{id:myId,name,col:COLS[0],host:true,bal:S.bal}];R.game=null;
-  peer.on('connection',c=>{if(my===SID)onConn(c)});
+  if(peer){peer.on('connection',c=>{if(my===SID)onConn(c)});
   peer.on('error',e=>{if(my===SID&&e.type!=='peer-unavailable')toast('Сеть: '+errText(e))});
-  peer.on('disconnected',()=>{if(my!==SID)return;const tryRe=()=>{if(my!==SID||!peer||peer.destroyed||!peer.disconnected)return;try{peer.reconnect()}catch(e){}setTimeout(tryRe,5000)};tryRe()});
+  peer.on('disconnected',()=>{if(my!==SID)return;const tryRe=()=>{if(my!==SID||!peer||peer.destroyed||!peer.disconnected)return;try{peer.reconnect()}catch(e){}setTimeout(tryRe,5000)};tryRe()})}
   enterRoom();sync();addChat({sys:true,text:`Комната создана. Код: ${code}. ${mode==='pass'?'Сообщите друзьям код и пароль.':'Сообщите друзьям код — вы будете одобрять каждый вход.'}`})}
 
 function onConn(c){let ok=false,asked=false;const my=SID;
@@ -81,16 +119,22 @@ function setGame(id){if(role!=='host'||R.game===id)return;
 /* ---------- гость ---------- */
 async function join(){const name=myName();if(!name)return;const cd=el('ol-code').value.trim().toUpperCase();
   if(!/^[A-Z0-9]{6}$/.test(cd)){toast('Код комнаты — 6 символов');shake(el('ol-code'));return}
-  lock(true);status(spin+'Подключаемся к комнате '+cd+'…');const my=++SID;
-  try{await loadPeer();peer=await openPeer()}catch(e){if(my===SID){lock(false);status('⚠️ '+errText(e),'err');cleanup()}return}
-  if(my!==SID){try{peer.destroy()}catch(e){}return}
-  role='guest';code=cd;
-  peer.on('error',e=>{if(my!==SID)return;if(!myId){status('⚠️ '+errText(e),'err');lock(false);cleanup()}else toast('Сеть: '+errText(e))});
-  hostConn=peer.connect(PFX+cd,{reliable:true,serialization:'json'});
-  hostConn.on('open',()=>{if(my===SID)hostConn.send({t:'hello',name,pass:el('ol-jpass').value.trim(),bal:S.bal})});
-  hostConn.on('data',m=>{if(my===SID)onData(m)});
-  hostConn.on('close',()=>{if(my!==SID)return;if(myId)exitRoom('Соединение с хостом потеряно');else{status('⚠️ '+errText({type:'closed'}),'err');lock(false);cleanup()}});
-  setTimeout(()=>{if(my===SID&&!myId&&!waiting){status('⚠️ '+errText({type:'timeout'}),'err');lock(false);cleanup()}},20000)}
+  lock(true);status(spin+'Подключаемся к комнате '+cd+'…');const my=++SID;role='guest';code=cd;
+  const pw=el('ol-jpass').value.trim();let done=false,relayTried=false,notFound=false;
+  const fail=t=>{if(my!==SID||done)return;status('⚠️ '+t,'err');lock(false);cleanup()};
+  const use=c=>{if(my!==SID||done){try{c.close()}catch(e){}return}done=true;hostConn=c;
+    c.on('data',m=>{if(my===SID&&hostConn===c)onData(m)});
+    c.on('close',()=>{if(my!==SID||hostConn!==c)return;if(myId)exitRoom('Соединение с хостом потеряно');else{status('⚠️ '+errText({type:'closed'}),'err');lock(false);cleanup()}});
+    c.send({t:'hello',name,pass:pw,bal:S.bal})};
+  const relay=async()=>{if(relayTried||done||my!==SID)return;relayTried=true;status(spin+'Прямое соединение не получилось — подключаемся через запасной канал…');
+    let c=null;try{c=await guestRelay(cd,my)}catch(e){}
+    if(c)use(c);else if(!done)fail(notFound?errText({type:'peer-unavailable'}):'Хост не отвечает. Попросите хоста открыть вкладку с комнатой и не сворачивать браузер.')};
+  (async()=>{try{await loadPeer();const p=await openPeer();if(my!==SID||done){p.destroy();return}peer=p;
+      p.on('error',e=>{if(my!==SID)return;if(e.type==='peer-unavailable')notFound=true;if(!myId)relay();else toast('Сеть: '+errText(e))});
+      const c=p.connect(PFX+cd,{reliable:true,serialization:'json'});c.on('open',()=>use(c))}
+    catch(e){if(my===SID)relay()}})();
+  setTimeout(()=>{if(my===SID&&!done)relay()},5000);
+  setTimeout(()=>{if(my===SID&&!myId&&!waiting){status('⚠️ Хост не отвечает. Попросите хоста открыть вкладку с комнатой и не сворачивать браузер.','err');lock(false);cleanup()}},35000)}
 
 /* ---------- клиент (у всех, включая хоста) ---------- */
 let hostSeen=0;
@@ -136,7 +180,8 @@ function exitRoom(msg){if(cur&&cur.onExit){const r=cur.onExit();if(r>0){S.bal+=r
   if(cur&&cur.unmount)cur.unmount();cur=null;curId=null;V=null;cleanup();el('ol-game').innerHTML='';el('ol-players').innerHTML='';
   el('ol-room').classList.add('hide');el('ol-connect').classList.remove('hide');lock(false);status(msg?'ℹ️ '+esc(msg):'');if(msg)toast(msg);updNav()}
 function cleanup(){SID++;if(srv)try{srv.stop(false)}catch(e){}srv=null;
-  conns.forEach(c=>{try{c.close()}catch(e){}});conns.clear();reqs.clear();
+  conns.forEach(c=>{try{c.close()}catch(e){}});conns.clear();reqs.clear();rconns.clear();
+  const ms=mqs.splice(0);setTimeout(()=>ms.forEach(c=>{try{c.end()}catch(e){}}),400);if(hostConn&&hostConn.relay)try{hostConn.close()}catch(e){}
   const p=peer;peer=null;setTimeout(()=>{try{p&&p.destroy()}catch(e){}},300);hostConn=null;role=null;myId=null;waiting=false;R.players=[];R.game=null}
 
 /* ---------- UI ---------- */
