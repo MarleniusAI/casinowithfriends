@@ -351,5 +351,3 @@
 .ach-pop{position:fixed;left:50%;top:70px;z-index:300;display:flex;align-items:center;gap:12px;padding:12px 18px;border-radius:14px;background:linear-gradient(90deg,#3a2a06,#16120a);border:1px solid var(--gold);box-shadow:0 10px 30px rgba(0,0,0,.5);transform:translate(-50%,-30px);opacity:0;transition:.4s cubic-bezier(.2,1.4,.4,1)}
 .ach-pop.on{transform:translate(-50%,0);opacity:1}.ach-pop .ach-ic{font-size:32px}.ach-pop div{display:flex;flex-direction:column}.ach-pop small{color:var(--gold);font-size:11px;text-transform:uppercase;letter-spacing:.08em}.ach-pop i{font-style:normal;color:#9fe6b8;font-size:13px}
 
-/* валюта — сом */
-#balbox .cur{margin-left:4px;font-size:.78em;opacity:.8;font-weight:600}

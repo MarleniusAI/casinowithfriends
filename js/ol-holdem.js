@@ -165,7 +165,7 @@ class Client{
     const buy=$('#opk-buy',this.box),inH=s&&s.inHand&&v.phase==='hand';
     if(!s||!inH){const lo=v.bb*20,hi=Math.min(v.bb*200-(s?s.stack:0),Math.floor(S.bal));if(+buy.min!==lo||+buy.max!==hi){buy.min=lo;buy.max=Math.max(lo,hi);buy.step=v.bb;if(!buy.dataset.set||+buy.value>hi){buy.value=Math.min(Math.max(lo,v.bb*100),Math.max(lo,hi));buy.dataset.set=1}buy.oninput()}}
     $('#opk-sitbtn',this.box).classList.toggle('hide',!!s);$('#opk-sitbtn',this.box).disabled=S.bal<v.bb*20||v.seats.every(Boolean);
-    $('#opk-sitbtn',this.box).textContent=v.seats.every(Boolean)?'Мест нет':S.bal<v.bb*20?'Мало сомов':'Сесть за стол';
+    $('#opk-sitbtn',this.box).textContent=v.seats.every(Boolean)?'Мест нет':S.bal<v.bb*20?'Мало фишек':'Сесть за стол';
     $('#opk-rebuy',this.box).classList.toggle('hide',!s||inH||s.stack>=v.bb*200);$('#opk-stand',this.box).classList.toggle('hide',!s||s.leaving);
     buy.classList.toggle('hide',!!inH);$('#opk-buyv',this.box).parentNode.classList.toggle('hide',!!inH);
     $('#opk-host',this.box).classList.toggle('hide',!this.api.isHost());$$('#opk-stakes button',this.box).forEach(b=>b.classList.toggle('on',+b.dataset.st===v.stI));

@@ -1,6 +1,6 @@
 /* =========================================================
    ДОСТИЖЕНИЯ: открываются за ставки, крупные множители, серии и т.п.
-   За каждое — награда сомами (в турнире не начисляются и не открываются).
+   За каждое — награда фишками (в турнире не начисляются и не открываются).
    ========================================================= */
 (()=>{
 S.ach=S.ach||{};if(!S.ast){S.ast={streak:0,best:0,games:[...new Set(Object.keys(S.per).map(g=>g.replace(/ онлайн$/,"")))],peak:Math.max(0,...S.bh)}}
@@ -20,7 +20,7 @@ const A=[
   {id:'tour',ic:'🏆',n:'Чемпион',d:'Выиграйте турнир с друзьями',r:3000,p:()=>[S.st.tourWins||0,1]},
 ];
 function unlock(a){S.ach[a.id]=Date.now();S.bal+=a.r;S.st.bonusSum=(S.st.bonusSum||0)+a.r;renderBal();save();
-  const t=document.createElement('div');t.className='ach-pop';t.innerHTML=`<span class="ach-ic">${a.ic}</span><div><small>Достижение открыто</small><b>${a.n}</b><i>+${fmt(a.r)} сом</i></div>`;
+  const t=document.createElement('div');t.className='ach-pop';t.innerHTML=`<span class="ach-ic">${a.ic}</span><div><small>Достижение открыто</small><b>${a.n}</b><i>+${fmt(a.r)} фишек</i></div>`;
   document.body.append(t);requestAnimationFrame(()=>t.classList.add('on'));SFX.coin();setTimeout(()=>{t.classList.remove('on');setTimeout(()=>t.remove(),500)},3800)}
 let q=Promise.resolve();
 function check(){if(S.tour)return;for(const a of A){if(S.ach[a.id])continue;const[v,need]=a.p();if(v>=need)q=q.then(()=>{unlock(a);return sleep(900)})}}
@@ -34,7 +34,7 @@ logBet=function(game,bet,pay,info,o){lb(game,bet,pay,info,o);if(S.tour)return;co
 window.renderAch=function(){const box=$('#pf-ach');if(!box)return;const got=A.filter(a=>S.ach[a.id]).length;
   $('#pf-ach-n').textContent=`${got} из ${A.length}`;
   box.innerHTML=A.map(a=>{const ok=!!S.ach[a.id],[v,need]=a.p(),pr=Math.min(1,v/need);
-    return`<div class="ach${ok?' ok':''}" data-tip="${a.d}. Награда: ${fmt(a.r)} сом${ok?'. Получено '+new Date(S.ach[a.id]).toLocaleDateString('ru-RU'):''}"><span class="ach-ic">${a.ic}</span><b>${a.n}</b><small>${a.d}</small>${ok?'<i class="ach-done">✔ +'+fmt(a.r)+'</i>':`<div class="ach-bar"><i style="width:${pr*100}%"></i></div>`}</div>`}).join('')};
+    return`<div class="ach${ok?' ok':''}" data-tip="${a.d}. Награда: ${fmt(a.r)} фишек${ok?'. Получено '+new Date(S.ach[a.id]).toLocaleDateString('ru-RU'):''}"><span class="ach-ic">${a.ic}</span><b>${a.n}</b><small>${a.d}</small>${ok?'<i class="ach-done">✔ +'+fmt(a.r)+'</i>':`<div class="ach-bar"><i style="width:${pr*100}%"></i></div>`}</div>`}).join('')};
 const rp=renderProfile;renderProfile=function(){rp();renderAch()};PAGES.profile.show=renderProfile;
 setTimeout(check,1500);
 })();

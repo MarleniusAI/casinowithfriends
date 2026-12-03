@@ -186,10 +186,10 @@ $('#pk-stakes').innerHTML=STAKES.map((s,i)=>`<button data-st="${i}" class="${i?'
 $('#pk-stakes').onclick=e=>{const b=e.target.closest('[data-st]');if(!b||G.seated)return;stakeI=+b.dataset.st;$$('#pk-stakes button').forEach(x=>x.classList.toggle('on',x===b));setupBuy();SFX.click()};
 function setupBuy(){const bb=G.seated?G.bb:STAKES[stakeI][1],lo=G.seated?bb:bb*20,hi=Math.min(G.seated?bb*100-me.stack:bb*100,Math.floor(S.bal));const r=$('#pk-buy');
   r.min=lo;r.max=Math.max(lo,hi);r.step=bb;r.value=clamp(bb*50,lo,Math.max(lo,hi));$('#pk-buyv').textContent=fmt(+r.value);
-  $('#pk-sit').disabled=hi<lo;$('#pk-sit').textContent=hi<lo?'Недостаточно сомов: пополните в кассе':(G.seated?'Докупить':'Сесть за стол');$('#pk-cancel').classList.toggle('hide',!G.seated)}
+  $('#pk-sit').disabled=hi<lo;$('#pk-sit').textContent=hi<lo?'Недостаточно фишек: пополните в кассе':(G.seated?'Докупить':'Сесть за стол');$('#pk-cancel').classList.toggle('hide',!G.seated)}
 $('#pk-buy').oninput=()=>$('#pk-buyv').textContent=fmt(+$('#pk-buy').value);
 function showBuyin(re){$('#pk-buyin').classList.add('on');$('#pk-stakes').classList.toggle('hide',re);$('#pk-buyin h3').textContent=re?'Докупить фишки':'Сесть за стол';setupBuy()}
-$('#pk-sit').onclick=()=>{const v=+$('#pk-buy').value;if(v>S.bal)return toast('Недостаточно сомов');S.bal-=v;renderBal();
+$('#pk-sit').onclick=()=>{const v=+$('#pk-buy').value;if(v>S.bal)return toast('Недостаточно фишек');S.bal-=v;renderBal();
   if(!G.seated){[G.sb,G.bb]=STAKES[stakeI];me.stack=v;G.seated=true;G.seats.slice(1).forEach(newBot);log(`Вы сели за стол ${G.sb}/${G.bb} с ${fmt(v)}`);dealer.say(`Добро пожаловать! Блайнды ${G.sb} и ${G.bb}.`)}
   else{me.stack+=v;log(`Докупка ${fmt(v)}`)}
   S.pkStack=me.stack;save();updSeat(me);$('#pk-buyin').classList.remove('on');SFX.chips();ui();if(!G.running)setTimeout(playHand,700)};

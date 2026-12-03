@@ -9,7 +9,7 @@ const dayStr=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)
 function dailyInfo(){const t=dayStr(Date.now()),y=dayStr(Date.now()-864e5),d=S.daily;const avail=d.last!==t;const streak=d.last===t||d.last===y?d.streak:0;return{avail,streak,next:avail?streak%7+1:streak}}
 function renderBonus(){const I=dailyInfo();
   $('#bn-days').innerHTML=DAILY.map((a,i)=>{const day=i+1,done=I.avail?day<I.next:day<=I.streak,today=I.avail&&day===I.next;return `<div class="day${done?' done':''}${today?' today':''}">День ${day}<b>${a>=1000?a/1000+'K':a}</b></div>`}).join('');
-  const b=$('#bn-claim');b.disabled=!I.avail;b.textContent=I.avail?`Забрать ${fmt(DAILY[I.next-1])} сом`:'Бонус уже получен';
+  const b=$('#bn-claim');b.disabled=!I.avail;b.textContent=I.avail?`Забрать ${fmt(DAILY[I.next-1])} фишек`:'Бонус уже получен';
   if(!I.avail){const now=new Date(),mid=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1),s=Math.floor((mid-now)/1000);$('#bn-note').textContent=`Следующий бонус через ${String(Math.floor(s/3600)).padStart(2,'0')}:${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`}
   else $('#bn-note').textContent=I.next>1?`Серия: ${I.next-1} дн. подряд`:'Начните серию сегодня';
   $('#bn-refill').disabled=S.bal>=500;$('#bonus-dot').classList.toggle('hide',!I.avail)}

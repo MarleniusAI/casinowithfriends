@@ -36,7 +36,7 @@ function planSwaps(n,start,target){ // n перестановок; шарик в
 goBtn.onclick=async()=>{
   if(MN.busy)return;const bet=getBet('mn');if(!canBet(bet))return;
   MN.busy=true;MN.pick=false;goBtn.disabled=true;take(bet);MN.bet=bet;banner(msg,'');
-  $('#mini-mn-bet').innerHTML=`На кону: <b>${fmt(bet)} сом</b> · угадаете — получите <b>${fmt(Math.round(bet*290)/100)} сом</b>`;$('#mini-mn-bet').classList.add('on');
+  $('#mini-mn-bet').innerHTML=`На кону: <b>${fmt(bet)}</b> · угадаете — получите <b>${fmt(Math.round(bet*290)/100)}</b>`;$('#mini-mn-bet').classList.add('on');
   resetBall();MN.cups.forEach(c=>c.classList.remove('up'));place();await sleep(250);
   const target=rint(3);                       // исход определён заранее: слот шарика в конце
   const start=rint(3);                        // начальный слот
@@ -56,7 +56,7 @@ async function choose(c){
   if(win){c.classList.add('win');give(pay);FX.at(c,30,{speed:7})}else{SFX.lose();shake(stage)}
   banner(msg,win?`Угадали! Выигрыш ${fmt(pay)}`:'Не угадали — шарик под другим стаканчиком',win?'win':'lose');
   logBet('Напёрстки',MN.bet,pay,`${LV[MN.lvl].n} перестановок`);
-  $('#mini-mn-bet').innerHTML=win?`Ставка <b>${fmt(MN.bet)} сом</b> → выигрыш <b class="pos">+${fmt(pay-MN.bet)} сом</b>`:`Ставка <b>${fmt(MN.bet)} сом</b> проиграна`;$('#mini-mn-bet').classList.remove('on');
+  $('#mini-mn-bet').innerHTML=win?`Ставка <b>${fmt(MN.bet)}</b> → выигрыш <b class="pos">+${fmt(pay-MN.bet)}</b>`:`Ставка <b>${fmt(MN.bet)}</b> проиграна`;$('#mini-mn-bet').classList.remove('on');
   MN.busy=false;goBtn.disabled=false;goBtn.textContent='Ещё раз';
 }
 
