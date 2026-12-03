@@ -1,4 +1,13 @@
 'use strict';
+/* В свёрнутой вкладке браузер почти останавливает обычные setTimeout (до 1 раза в минуту).
+   Пока вкладка скрыта, таймеры идут через Web Worker — их браузер не замедляет, и онлайн-стол не «засыпает». */
+(()=>{try{const src="const t=new Map();onmessage=e=>{const d=e.data;if(d[0])t.set(d[1],setTimeout(()=>{t.delete(d[1]);postMessage(d[1])},d[2]));else{clearTimeout(t.get(d[1]));t.delete(d[1])}}";
+  const w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
+  const nST=window.setTimeout.bind(window),nCT=window.clearTimeout.bind(window),cbs=new Map();let n=1e7;
+  w.onmessage=e=>{const f=cbs.get(e.data);if(f){cbs.delete(e.data);try{f()}catch(err){console.error(err)}}};
+  window.setTimeout=function(fn,ms,...a){if(!document.hidden||typeof fn!=='function')return nST(fn,ms,...a);const id=++n;cbs.set(id,()=>fn(...a));w.postMessage([1,id,+ms||0]);return id};
+  window.clearTimeout=function(id){if(id>1e7){if(cbs.delete(id))w.postMessage([0,id])}else nCT(id)};
+}catch(e){}})();
 /* ======================= Утилиты ======================= */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
