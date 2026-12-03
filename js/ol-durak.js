@@ -91,6 +91,7 @@ class Client{
     this.tick()}
   ev(e){if(e.k==='card')SFX.card();if(e.k==='chip')SFX.chip();if(e.k==='take')SFX.card();if(e.k==='beat')SFX.flip();if(e.t)toast(e.t);if(e.k==='start'&&SFX.shuffle)SFX.shuffle()}
   onExit(){return 0}
+  inPlay(){const v=this.v;return v&&v.phase==='play'&&v.stake&&v.seats.some(s=>s.id===this.api.me())?v.stake:0}
   unmount(){clearInterval(this.iv)}
 }
 OL.reg('durak',{name:'Дурак',ic:'🎴',Server,Client});

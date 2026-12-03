@@ -311,3 +311,4 @@
 .tour-res{text-align:center}.tour-res h2{margin:0 0 6px}.tour-res .tour-list{text-align:left}
 .tour-solo{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:30px 16px}.tour-solo .row{flex-wrap:wrap;gap:6px}
 @media (max-width:600px){.tour-bar{margin:0 10px 6px;font-size:13px;gap:8px;padding:6px 10px}.tour-bar .tb-l{display:none}}
+.profbtn{background:linear-gradient(#5b7cff,#3346c9)!important;border-color:#3346c9!important}

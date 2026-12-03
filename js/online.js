@@ -174,7 +174,7 @@ function onData(m){if(!m)return;hostSeen=Date.now();switch(m.t){
     renderBal();save();if(m.d>0&&!m.stat)floatText($('#balbox'),'+'+fmt(m.d));reportBal(true);break;
   case 'kick':exitRoom('Хост исключил вас из комнаты');break;
   case 'closed':exitRoom('Хост закрыл комнату');break}}
-function atTable(){let t=0;try{if(cur&&cur.onExit)t+=+cur.onExit()||0}catch(e){}if(S.tour&&window.soloTable)t+=soloTable()||0;return t}
+function atTable(){let t=0;try{if(cur)t+=+(cur.inPlay?cur.inPlay():cur.onExit?cur.onExit():0)||0}catch(e){}if(S.tour&&window.soloTable)t+=soloTable()||0;return t}
 function reportBal(force){if(!myId)return;const tbl=atTable(),k=S.bal+'|'+tbl+'|'+(S.tour&&S.tour.id);if(!force&&k===lastBal)return;lastBal=k;tourBar();
   if(role==='host'){const p=API.player(myId);if(p){if(!(R.tour&&!R.tour.done&&!S.tour&&R.tour.parts.includes(myId))){p.bal=S.bal;p.tbl=tbl}checkTour();sync()}}else send({t:'bal',v:S.bal,tbl,tour:S.tour?S.tour.id:null})}
 setInterval(()=>reportBal(false),2500);
@@ -225,7 +225,7 @@ function cleanup(){SID++;if(srv)try{srv.stop(false)}catch(e){}srv=null;
 /* ---------- ТУРНИР: всем по 2000, кто первым наберёт 10000 — победил ----------
    Настоящие фишки откладываются (S.tourSave) и возвращаются после турнира. */
 const TOUR_START=2000,TOUR_GOAL=10000,TOUR_MIN=10;
-const TMODES={holdem:'♠️ Холдем за одним столом',blackjack:'🃏 Блэкджек за одним столом',solo:'🎰 Соло — любые игры'};
+const TMODES={holdem:'♠️ Холдем за одним столом',blackjack:'🃏 Блэкджек за одним столом',durak:'🎴 Дурак на ставки',solo:'🎰 Соло — любые игры'};
 let tMode='holdem';
 function standings(t,players){return t.parts.map(id=>{const p=players.find(x=>x.id===id);return{id,name:p?p.name:'(ушёл)',col:p?p.col:'#777',tot:p?Math.floor((p.bal||0)+(p.tbl||0)):0,gone:!p,out:t.out.includes(id)}})
   .sort((a,b)=>(a.out||a.gone)-(b.out||b.gone)||b.tot-a.tot)}
