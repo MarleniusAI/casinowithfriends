@@ -385,3 +385,15 @@
 /* красная кнопка опасного действия (сброс) */
 .btn.red{background:linear-gradient(#d33a4a,#9e1626);border-color:#e8606d;color:#fff}
 .btn.red:hover{filter:brightness(1.12)}
+
+/* ===== Кто онлайн ===== */
+.onl-btn{display:inline-flex;align-items:center;gap:6px}
+.onl-dot{width:9px;height:9px;border-radius:50%;background:#3ddc84;box-shadow:0 0 8px #3ddc84;animation:onlP 2s ease-in-out infinite}
+@keyframes onlP{50%{opacity:.45}}
+.onl-box{position:fixed;z-index:80;width:min(300px,92vw);max-height:60vh;overflow:auto;padding:10px;border-radius:14px;background:rgba(18,14,34,.97);border:1px solid rgba(255,255,255,.12);box-shadow:0 12px 40px rgba(0,0,0,.6)}
+.onl-box.hide{display:none}
+.onl-h{font-weight:700;margin:2px 4px 8px;font-size:14px}
+.onl-row{display:flex;justify-content:space-between;gap:10px;padding:7px 8px;border-radius:9px;font-size:13px}
+.onl-row:nth-child(odd){background:rgba(255,255,255,.04)}
+.onl-row span{opacity:.75;white-space:nowrap}
+.onl-row.me b{color:#f5c542}
