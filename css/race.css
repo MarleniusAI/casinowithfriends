@@ -1,0 +1,28 @@
+/* Скачки */
+#p-race .rc-box{background:linear-gradient(180deg,#1f6b2e,#2f9a43 50%,#1c5f2a);border-radius:16px;border:2px solid rgba(255,255,255,.2);padding:12px 12px 12px 12px;position:relative;margin-bottom:14px;overflow:hidden}
+.rc-track{position:relative;display:flex;flex-direction:column;gap:6px}
+.rc-lane{display:flex;align-items:center;gap:8px;height:46px;border-radius:10px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 40px,rgba(0,0,0,.06) 40px 80px);border-bottom:2px dashed rgba(255,255,255,.35);position:relative;padding-left:6px;transition:box-shadow .2s}
+.rc-lane.first{box-shadow:inset 0 0 0 2px rgba(255,230,120,.8)}
+.rc-no{width:24px;height:24px;border-radius:50%;background:var(--hc);color:#fff;font-weight:900;font-size:13px;display:grid;place-items:center;flex:none;border:2px solid #fff}
+.rc-nm{width:78px;flex:none;font-weight:800;font-size:13px;color:#fff;text-shadow:0 1px 3px #000}
+.rc-run{position:relative;flex:1;height:100%;margin-right:26px}
+.rc-horse{position:absolute;top:50%;left:0;font-size:32px;line-height:1;transform:translateY(-50%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));width:54px;text-align:center}
+.rc-horse.run{animation:rcBob .28s ease-in-out infinite alternate}
+.rc-horse.win{animation:rcWin .5s ease-in-out 4;filter:drop-shadow(0 0 10px gold)}
+@keyframes rcBob{from{transform:translateY(-50%) rotate(-4deg)}to{transform:translateY(-58%) rotate(4deg)}}
+@keyframes rcWin{50%{transform:translateY(-50%) scale(1.35)}}
+.rc-fin{position:absolute;top:12px;bottom:12px;right:12px;width:14px;background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0 0/7px 7px;border-radius:2px;opacity:.9}
+.rc-photo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.6);background:rgba(10,10,10,.85);color:#fff;font-weight:900;font-size:28px;padding:14px 30px;border-radius:14px;border:3px solid #ffd84d;text-align:center;opacity:0;pointer-events:none;transition:.25s}
+.rc-photo small{display:block;font-size:16px;color:#ffd84d;margin-top:4px}
+.rc-photo.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.rc-com{margin-top:10px;min-height:24px;text-align:center;font-weight:800;color:#fff;text-shadow:0 1px 3px #000;font-size:16px}
+.rc-com.show{animation:lnIn .4s}
+#rc-bets{display:grid;gap:6px;margin:12px 0}
+.rz-h,.rz-r{display:grid;grid-template-columns:1.2fr 1fr 1.3fr;gap:8px;align-items:center}
+.rz-h{font-size:12px;opacity:.75;font-weight:700;text-align:center}
+.rz-n{font-weight:800;display:flex;align-items:center;gap:8px}
+.rz-n i{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--hc);color:#fff;display:grid;place-items:center;font-size:12px}
+.rz{position:relative;padding:9px 6px;border-radius:10px;text-align:center;cursor:pointer;font-weight:900;font-size:17px;background:linear-gradient(180deg,var(--hc),#0006 160%);color:#fff;border:2px solid rgba(255,255,255,.25);user-select:none;transition:transform .15s,border-color .15s}
+.rz:hover{transform:translateY(-2px);border-color:#fff}
+.rz .chipb{right:-6px;top:-8px}
+.rc-horse{scale:-1 1} /* эмодзи смотрит влево — разворачиваем по ходу бега */

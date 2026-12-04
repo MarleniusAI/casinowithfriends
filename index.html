@@ -4,13 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lucky Virtual Casino</title>
-<link rel="icon" type="image/svg+xml" href="favicon.svg?v=21">
-<link rel="apple-touch-icon" href="favicon.svg?v=21">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=22">
+<link rel="apple-touch-icon" href="favicon.svg?v=22">
 <meta name="theme-color" content="#1a0b2e">
-<link rel="stylesheet" href="css/style.css?v=21">
-<link rel="stylesheet" href="css/extra.css?v=21">
-<link rel="stylesheet" href="css/games2.css?v=21">
-<link rel="stylesheet" href="css/durak.css?v=21">
+<link rel="stylesheet" href="css/style.css?v=22">
+<link rel="stylesheet" href="css/extra.css?v=22">
+<link rel="stylesheet" href="css/games2.css?v=22">
+<link rel="stylesheet" href="css/durak.css?v=22">
+<link rel="stylesheet" href="css/sicbo.css?v=22">
+<link rel="stylesheet" href="css/war.css?v=22">
+<link rel="stylesheet" href="css/race.css?v=23">
 </head>
 <body>
 <header>
@@ -499,10 +502,96 @@
 </section>
 
 <!-- ПРОФИЛЬ -->
+<section class="page" id="p-sicbo">
+  <div class="ghead"><h2>🎲🎲 Сик-бо</h2><p class="sub">Три кости трясут под крышкой. Ставьте на Малое/Большое, чёт/нечет, тройки, пары, отдельные числа и сумму. Ставки Малое, Большое, Чёт и Нечет проигрывают при любой тройке.</p></div>
+  <div class="two">
+    <div>
+      <div class="felt table sb-felt">
+        <div class="sb-stage"><div class="sb-tray" id="sb-tray"><div class="sbd" data-v="1"></div><div class="sbd" data-v="1"></div><div class="sbd" data-v="1"></div><div class="sb-lid" id="sb-lid"><span>🎲</span></div></div></div>
+        <div class="sb-sum" id="sb-sum"></div>
+        <div class="banner" id="sb-msg"></div>
+        <div class="sb-board" id="sb-zones">
+          <div class="sb-row r4">
+            <div class="zone zs" data-k="sm" data-tip="Сумма трёх костей от 4 до 10. Выплата 1:1. Проигрывает при любой тройке."><b>МАЛОЕ</b><small>4–10 · 1 : 1</small></div>
+            <div class="zone ze" data-k="ev" data-tip="Сумма трёх костей чётная. Выплата 1:1. Проигрывает при любой тройке."><b>ЧЁТ</b><small>1 : 1</small></div>
+            <div class="zone ze" data-k="od" data-tip="Сумма трёх костей нечётная. Выплата 1:1. Проигрывает при любой тройке."><b>НЕЧЕТ</b><small>1 : 1</small></div>
+            <div class="zone zs" data-k="bg" data-tip="Сумма трёх костей от 11 до 17. Выплата 1:1. Проигрывает при любой тройке."><b>БОЛЬШОЕ</b><small>11–17 · 1 : 1</small></div>
+          </div>
+          <div class="sb-lab">Тройки (все три кости одинаковы) · конкретная 150 : 1</div>
+          <div class="sb-row r7"><div class="zone zm" data-k="t1" data-tip="Все три кости показывают 1. Выплата 150:1."><b>3×⚀</b><small>150 : 1</small></div><div class="zone zm" data-k="t2" data-tip="Все три кости показывают 2. Выплата 150:1."><b>3×⚁</b><small>150 : 1</small></div><div class="zone zm" data-k="t3" data-tip="Все три кости показывают 3. Выплата 150:1."><b>3×⚂</b><small>150 : 1</small></div><div class="zone zm" data-k="t4" data-tip="Все три кости показывают 4. Выплата 150:1."><b>3×⚃</b><small>150 : 1</small></div><div class="zone zm" data-k="t5" data-tip="Все три кости показывают 5. Выплата 150:1."><b>3×⚄</b><small>150 : 1</small></div><div class="zone zm" data-k="t6" data-tip="Все три кости показывают 6. Выплата 150:1."><b>3×⚅</b><small>150 : 1</small></div><div class="zone zm any" data-k="a3" data-tip="Любая тройка: три одинаковые кости. Выплата 24:1."><b>ЛЮБАЯ</b><small>24 : 1</small></div></div>
+          <div class="sb-lab">Пара (две и более костей с этим числом) · 8 : 1</div>
+          <div class="sb-row r6"><div class="zone zm" data-k="d1" data-tip="Хотя бы две кости показывают 1. Выплата 8:1."><b>⚀⚀</b><small>8 : 1</small></div><div class="zone zm" data-k="d2" data-tip="Хотя бы две кости показывают 2. Выплата 8:1."><b>⚁⚁</b><small>8 : 1</small></div><div class="zone zm" data-k="d3" data-tip="Хотя бы две кости показывают 3. Выплата 8:1."><b>⚂⚂</b><small>8 : 1</small></div><div class="zone zm" data-k="d4" data-tip="Хотя бы две кости показывают 4. Выплата 8:1."><b>⚃⚃</b><small>8 : 1</small></div><div class="zone zm" data-k="d5" data-tip="Хотя бы две кости показывают 5. Выплата 8:1."><b>⚄⚄</b><small>8 : 1</small></div><div class="zone zm" data-k="d6" data-tip="Хотя бы две кости показывают 6. Выплата 8:1."><b>⚅⚅</b><small>8 : 1</small></div></div>
+          <div class="sb-lab">Одно число · 1 : 1 за каждую кость, 2 : 1 за две, 3 : 1 за три</div>
+          <div class="sb-row r6"><div class="zone zm" data-k="n1" data-tip="Выплата зависит от числа костей с этой гранью: одна — 1:1, две — 2:1, три — 3:1."><b>⚀</b><small>1·2·3 : 1</small></div><div class="zone zm" data-k="n2" data-tip="Выплата зависит от числа костей с этой гранью: одна — 1:1, две — 2:1, три — 3:1."><b>⚁</b><small>1·2·3 : 1</small></div><div class="zone zm" data-k="n3" data-tip="Выплата зависит от числа костей с этой гранью: одна — 1:1, две — 2:1, три — 3:1."><b>⚂</b><small>1·2·3 : 1</small></div><div class="zone zm" data-k="n4" data-tip="Выплата зависит от числа костей с этой гранью: одна — 1:1, две — 2:1, три — 3:1."><b>⚃</b><small>1·2·3 : 1</small></div><div class="zone zm" data-k="n5" data-tip="Выплата зависит от числа костей с этой гранью: одна — 1:1, две — 2:1, три — 3:1."><b>⚄</b><small>1·2·3 : 1</small></div><div class="zone zm" data-k="n6" data-tip="Выплата зависит от числа костей с этой гранью: одна — 1:1, две — 2:1, три — 3:1."><b>⚅</b><small>1·2·3 : 1</small></div></div>
+          <div class="sb-lab">Сумма трёх костей</div>
+          <div class="sb-row r7b"><div class="zone zt2" data-k="s4" data-tip="Сумма трёх костей ровно 4. Выплата 50:1."><b>4</b><small>50 : 1</small></div><div class="zone zt2" data-k="s5" data-tip="Сумма трёх костей ровно 5. Выплата 18:1."><b>5</b><small>18 : 1</small></div><div class="zone zt2" data-k="s6" data-tip="Сумма трёх костей ровно 6. Выплата 14:1."><b>6</b><small>14 : 1</small></div><div class="zone zt2" data-k="s7" data-tip="Сумма трёх костей ровно 7. Выплата 12:1."><b>7</b><small>12 : 1</small></div><div class="zone zt2" data-k="s8" data-tip="Сумма трёх костей ровно 8. Выплата 8:1."><b>8</b><small>8 : 1</small></div><div class="zone zt2" data-k="s9" data-tip="Сумма трёх костей ровно 9. Выплата 6:1."><b>9</b><small>6 : 1</small></div><div class="zone zt2" data-k="s10" data-tip="Сумма трёх костей ровно 10. Выплата 6:1."><b>10</b><small>6 : 1</small></div><div class="zone zt2" data-k="s11" data-tip="Сумма трёх костей ровно 11. Выплата 6:1."><b>11</b><small>6 : 1</small></div><div class="zone zt2" data-k="s12" data-tip="Сумма трёх костей ровно 12. Выплата 6:1."><b>12</b><small>6 : 1</small></div><div class="zone zt2" data-k="s13" data-tip="Сумма трёх костей ровно 13. Выплата 8:1."><b>13</b><small>8 : 1</small></div><div class="zone zt2" data-k="s14" data-tip="Сумма трёх костей ровно 14. Выплата 12:1."><b>14</b><small>12 : 1</small></div><div class="zone zt2" data-k="s15" data-tip="Сумма трёх костей ровно 15. Выплата 14:1."><b>15</b><small>14 : 1</small></div><div class="zone zt2" data-k="s16" data-tip="Сумма трёх костей ровно 16. Выплата 18:1."><b>16</b><small>18 : 1</small></div><div class="zone zt2" data-k="s17" data-tip="Сумма трёх костей ровно 17. Выплата 50:1."><b>17</b><small>50 : 1</small></div></div>
+        </div>
+      </div>
+      <div class="controls"><div id="sb-chips" class="chips nomb"></div></div>
+      <div class="controls">
+        <button class="btn" id="sb-undo">↶ Отменить</button>
+        <button class="btn" id="sb-clear">Очистить</button>
+        <button class="btn" id="sb-repeat">Повторить</button>
+        <button class="btn primary lg" id="sb-roll">Бросить</button>
+        <span class="tot">Ставка: <b id="sb-total">0</b></span>
+      </div>
+    </div>
+    <div class="panel"><b>Последние броски</b><div class="sb-hist" id="sb-hist"></div><p class="sub" style="margin-top:12px">Выплаты по таблице включают возврат ставки в выигрыше. Тройка забирает Малое, Большое, Чёт и Нечет. Преимущество казино зависит от ставки: Малое/Большое 2,78%, пара 33,3%, конкретная тройка 30,1%, любая тройка 30,6%, одно число 7,9%, суммы 12,5–29%.</p></div>
+  </div>
+</section>
+<!-- ВОЙНА КАРТ -->
+<section class="page" id="p-war">
+  <div class="ghead"><h2>⚔️ Война карт</h2><p class="sub">6 колод. Вам и дилеру по одной карте, туз старший. Старшая карта выигрывает 1:1. При ничьей выбираете: <span data-tip="Сдаться: вы получаете назад половину ставки и раунд заканчивается.">«Сдаться»</span> или <span data-tip="Война: вы добавляете вторую ставку, равную первой. Дилер сжигает 3 карты и сдаёт по одной карте каждому. Если у вас не меньше — рейз выигрывает 1:1, а первая ставка возвращается. Иначе обе ставки проиграны.">«Война»</span>. Побочная ставка <span data-tip="Ничья: побочная ставка, которая платит 10:1, если первые карты игрока и дилера равны по рангу.">«Ничья»</span> платит 10:1.</p></div>
+  <div class="two">
+    <div>
+      <div class="felt table wr-table">
+        <div class="shoe" id="wr-shoe"></div>
+        <div class="wr-sides">
+          <div class="wr-side p"><div class="tlabel center">ИГРОК <span class="score" id="wr-ps"></span></div><div class="cards fan" id="wr-p"></div></div>
+          <div class="wr-side dl"><div class="tlabel center">ДИЛЕР <span class="score" id="wr-ds"></span></div><div class="cards fan" id="wr-d"></div></div>
+        </div>
+        <div class="wr-burn" id="wr-burn" data-tip="Сожжённые карты войны"></div>
+        <div class="banner" id="wr-msg"></div>
+        <div class="wr-act" id="wr-act" hidden>
+          <button class="btn lg" id="wr-sur" data-tip="Вернуть половину ставки и закончить раунд.">🏳️ Сдаться</button>
+          <button class="btn primary lg" id="wr-war" data-tip="Добавить равную ставку. Дилер сжигает 3 карты и сдаёт по карте каждому. Не меньше дилера — выигрыш 1:1 на рейз, первая ставка возвращается.">⚔️ Война</button>
+        </div>
+      </div>
+      <div class="controls">
+        <div data-betbox="wr"></div>
+        <label class="wr-side-box" data-tip="Побочная ставка на ничью первых карт. Платит 10:1. Оставьте 0, чтобы не ставить.">Ничья 10:1 <input type="number" id="wr-side-bet" min="0" value="0"></label>
+        <button class="btn primary lg" id="wr-go">Раздать</button>
+      </div>
+    </div>
+    <div class="panel"><b>История</b><div id="wr-hist"></div>
+      <div class="wr-info"><span>Башмак: <span id="wr-cnt">312</span> карт</span></div>
+      <p class="sub" style="margin-top:12px">И — победа игрока, Д — дилера, С — сдача, В — выигранная война. Ничья выпадает примерно в 7,4% раздач.</p></div>
+  </div>
+</section>
+<section class="page" id="p-race">
+  <div class="ghead"><h2>🏇 Скачки</h2><p class="sub">Шесть лошадей, у каждой свой <span data-tip="Коэффициент: во сколько раз выплата больше ставки. Чем слабее лошадь, тем он выше.">коэффициент</span>. Ставьте на победу или на <span data-tip="Призовое место: лошадь приходит первой или второй. Коэффициент ниже, чем на победу.">призовое место</span> (топ-2). При близком финише судьи смотрят <span data-tip="Фотофиниш: снимок момента пересечения линии, по которому определяют победителя.">фотофиниш</span>. RTP около 96%.</p></div>
+  <div class="rc-box">
+    <div class="rc-track" id="rc-track"></div>
+    <div class="rc-com" id="rc-com">Делайте ставки!</div>
+  </div>
+  <div class="panel">
+    <div id="rc-chips"></div>
+    <div id="rc-bets"></div>
+    <div class="controls">
+      <button class="btn" id="rc-undo">↶</button>
+      <button class="btn" id="rc-clear">Очистить</button>
+      <button class="btn" id="rc-repeat">Повторить</button>
+      <button class="btn primary lg" id="rc-go">Старт!</button>
+    </div>
+    <div class="row" style="margin-top:10px"><span class="tot">Ставка: <b id="rc-total">0</b></span></div>
+    <div class="banner" id="rc-msg"></div>
+    <div class="hist-chips" id="rc-last"></div>
+  </div>
+</section>
 <section class="page" id="p-profile">
   <div class="ghead"><h2>👤 Профиль игрока</h2></div>
   <div class="stats" id="pf-stats"></div>
-  <div class="panel" style="margin-bottom:16px"><div class="row" style="justify-content:space-between"><b>🏅 Достижения</b><span class="sub" id="pf-ach-n"></span></div><div class="ach-grid" id="pf-ach"></div></div>
+  <div class="panel" style="margin-bottom:16px"><div class="row" style="justify-content:space-between"><b>🏅 Достижения</b><span class="row" style="gap:10px"><span class="sub" id="pf-ach-n"></span><button class="btn sm red" id="pf-stats-reset" data-tip="Обнулит статистику, историю ставок и все достижения. Баланс останется прежним">🗑 Сбросить статистику и достижения</button></span></div><div class="ach-grid" id="pf-ach"></div></div>
   <div class="panel"><b>Баланс по последним ставкам</b><canvas id="pf-chart" width="1100" height="220" class="chart"></canvas></div>
   <div class="two eq" style="margin-top:16px">
     <div class="panel"><b>По играм</b><div style="overflow-x:auto"><table class="hist" id="pf-games"></table></div></div>
@@ -565,38 +654,41 @@
 
 <div class="bigwin" id="bigwin"><div class="bw-rays"></div><div class="bw-in"><div class="bw-title" id="bw-title">БОЛЬШОЙ ВЫИГРЫШ</div><div class="bw-amt" id="bw-amt">0</div><div class="bw-sub" id="bw-sub"></div></div></div>
 
-<script src="js/core.js?v=21"></script>
-<script src="js/owner.js?v=21"></script>
-<script src="js/voice-clips.js?v=21"></script>
-<script src="js/dealer.js?v=21"></script>
-<script src="js/roulette.js?v=21"></script>
-<script src="js/blackjack.js?v=21"></script>
-<script src="js/holdem.js?v=21"></script>
-<script src="js/baccarat.js?v=21"></script>
-<script src="js/slots.js?v=21"></script>
-<script src="js/poker.js?v=21"></script>
-<script src="js/wheel.js?v=21"></script>
-<script src="js/keno.js?v=21"></script>
-<script src="js/lotto.js?v=21"></script>
-<script src="js/crash.js?v=21"></script>
-<script src="js/mines.js?v=21"></script>
-<script src="js/dice.js?v=21"></script>
-<script src="js/plinko.js?v=21"></script>
-<script src="js/limbo.js?v=21"></script>
-<script src="js/hilo.js?v=21"></script>
-<script src="js/tower.js?v=21"></script>
-<script src="js/coin.js?v=21"></script>
-<script src="js/mini.js?v=21"></script>
-<script src="js/durak-core.js?v=21"></script>
-<script src="js/durak.js?v=21"></script>
-<script src="js/online.js?v=21"></script>
-<script src="js/ol-holdem.js?v=21"></script>
-<script src="js/ol-blackjack.js?v=21"></script>
-<script src="js/ol-roulette.js?v=21"></script>
-<script src="js/ol-durak.js?v=21"></script>
-<script src="js/cashier.js?v=21"></script>
-<script src="js/app.js?v=21"></script>
-<script src="js/tips.js?v=21"></script>
-<script src="js/ach.js?v=21"></script>
+<script src="js/core.js?v=22"></script>
+<script src="js/owner.js?v=22"></script>
+<script src="js/voice-clips.js?v=22"></script>
+<script src="js/dealer.js?v=22"></script>
+<script src="js/roulette.js?v=22"></script>
+<script src="js/blackjack.js?v=22"></script>
+<script src="js/holdem.js?v=22"></script>
+<script src="js/baccarat.js?v=22"></script>
+<script src="js/slots.js?v=22"></script>
+<script src="js/poker.js?v=22"></script>
+<script src="js/wheel.js?v=22"></script>
+<script src="js/keno.js?v=22"></script>
+<script src="js/lotto.js?v=22"></script>
+<script src="js/crash.js?v=22"></script>
+<script src="js/mines.js?v=22"></script>
+<script src="js/dice.js?v=22"></script>
+<script src="js/plinko.js?v=22"></script>
+<script src="js/limbo.js?v=22"></script>
+<script src="js/hilo.js?v=22"></script>
+<script src="js/tower.js?v=22"></script>
+<script src="js/coin.js?v=22"></script>
+<script src="js/sicbo.js?v=22"></script>
+<script src="js/war.js?v=22"></script>
+<script src="js/race.js?v=22"></script>
+<script src="js/mini.js?v=22"></script>
+<script src="js/durak-core.js?v=22"></script>
+<script src="js/durak.js?v=22"></script>
+<script src="js/online.js?v=22"></script>
+<script src="js/ol-holdem.js?v=22"></script>
+<script src="js/ol-blackjack.js?v=22"></script>
+<script src="js/ol-roulette.js?v=22"></script>
+<script src="js/ol-durak.js?v=22"></script>
+<script src="js/cashier.js?v=22"></script>
+<script src="js/app.js?v=22"></script>
+<script src="js/tips.js?v=22"></script>
+<script src="js/ach.js?v=22"></script>
 </body>
 </html>

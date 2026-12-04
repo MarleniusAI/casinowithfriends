@@ -36,5 +36,8 @@ window.renderAch=function(){const box=$('#pf-ach');if(!box)return;const got=A.fi
   box.innerHTML=A.map(a=>{const ok=!!S.ach[a.id],[v,need]=a.p(),pr=Math.min(1,v/need);
     return`<div class="ach${ok?' ok':''}" data-tip="${a.d}. Награда: ${fmt(a.r)} фишек${ok?'. Получено '+new Date(S.ach[a.id]).toLocaleDateString('ru-RU'):''}"><span class="ach-ic">${a.ic}</span><b>${a.n}</b><small>${a.d}</small>${ok?'<i class="ach-done">✔ +'+fmt(a.r)+'</i>':`<div class="ach-bar"><i style="width:${pr*100}%"></i></div>`}</div>`}).join('')};
 const rp=renderProfile;renderProfile=function(){rp();renderAch()};PAGES.profile.show=renderProfile;
+/* кнопка в профиле: статистика и достижения с нуля, баланс не трогаем */
+$('#pf-stats-reset').onclick=()=>{if(!confirm('Сбросить всю статистику, историю ставок и достижения? Баланс останется. Отменить будет нельзя.'))return;
+  const f=freshState();S.st=f.st;S.per={};S.hist=[];S.bh=[Math.floor(S.bal)];S.ach={};S.ast={streak:0,best:0,games:[],peak:Math.floor(S.bal)};save();renderProfile();toast('🗑 Статистика и достижения сброшены')};
 setTimeout(check,1500);
 })();

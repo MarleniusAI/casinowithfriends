@@ -381,3 +381,7 @@
 #owner-peek{position:fixed;left:14px;bottom:14px;z-index:90;max-width:280px;padding:10px 14px;border-radius:12px;background:rgba(20,10,40,.92);border:1px solid #a77bff;box-shadow:0 0 18px rgba(167,123,255,.45);color:#eee;font-size:14px;pointer-events:none}
 #owner-peek b{display:block;color:#c9a8ff;font-size:12px;letter-spacing:.05em;margin-bottom:4px}
 #owner-peek.hide{display:none}
+
+/* красная кнопка опасного действия (сброс) */
+.btn.red{background:linear-gradient(#d33a4a,#9e1626);border-color:#e8606d;color:#fff}
+.btn.red:hover{filter:brightness(1.12)}

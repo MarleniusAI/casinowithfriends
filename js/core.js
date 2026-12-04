@@ -41,6 +41,11 @@ const freshState=()=>({bal:START,hist:[],st:{wager:0,won:0,games:0,best:0,bonus:
 let S=freshState();
 try{const s=JSON.parse(localStorage.getItem('lvc_state'));if(s&&typeof s.bal==='number'){S=Object.assign(freshState(),s);S.st=Object.assign(freshState().st,s.st)}}catch(e){}
 function save(){try{localStorage.setItem('lvc_state',JSON.stringify(S))}catch(e){}}
+/* Общий сброс денег: при каждом новом RESET_ID у всех игроков баланс, банк и стек холдема
+   возвращаются к стартовым (статистика и достижения остаются). Увеличьте число, чтобы сбросить снова. */
+const RESET_ID=1;
+if(S.reset!==RESET_ID){const was=S.reset!=null||S.st.games>0;S.bal=START;S.bh=[START];S.bank=null;S.pkStack=0;S.tour=null;S.tourSave=null;S.reset=RESET_ID;save();
+  if(was)setTimeout(()=>toast('🔄 Балансы всех игроков сброшены до '+START.toLocaleString('ru-RU')),1200)}
 
 /* ======================= Звук (синтез WebAudio, без файлов) ======================= */
 const SFX=(()=>{
@@ -226,6 +231,9 @@ const GAMES=[
   {id:'hilo',ic:'🃏',n:'Хай-Лоу',d:'Старше или младше? Цепочка множителей',tag:'RTP 98%',g:['#7a1d3a','#26080f']},
   {id:'tower',ic:'🗼',n:'Башня',d:'9 этажей, ловушки, рост множителя',tag:'RTP 98%',g:['#1c2a6b','#5a2a8f']},
   {id:'coin',ic:'🪙',n:'Монетка',d:'Орёл или решка, серия до ×1003',tag:'RTP 98%',g:['#7a4a06','#2a3a7a']},
+  {id:'sicbo',ic:'🎲',n:'Сик-бо',d:'Три кости под крышкой: Малое/Большое, тройки, суммы',tag:'RTP 67–97%',g:['#a8141f','#3a0a0e']},
+  {id:'war',ic:'⚔️',n:'Война карт',d:'Старшая карта берёт всё, при ничьей — война',tag:'RTP ~97,1%',g:['#7a1420','#1a232e']},
+  {id:'race',ic:'🏇',n:'Скачки',d:'6 лошадей: победа или топ-2, фотофиниш',tag:'RTP 96%',g:['#2f9a43','#0a2a12']},
   {id:'mini',ic:'🎪',n:'Мини-игры',d:'Напёрстки и скретч-карта',tag:'RTP 96%',g:['#6a1b4d','#1b2a6a']}];
 $('#nav').innerHTML='<button data-go="lobby" class="on">🏠 Лобби</button>'+GAMES.map(g=>`<button data-go="${g.id}">${g.ic} ${g.n}</button>`).join('')+'<button data-go="profile">👤 Профиль</button>';
 const PAGES={};let curPage='lobby';

@@ -42,7 +42,7 @@ function drawChart(){const cv=$('#pf-chart'),c=cv.getContext('2d'),W=1100,H=220,
   const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,up?'rgba(61,220,132,.3)':'rgba(255,93,104,.3)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fill();
   c.beginPath();d.forEach((v,i)=>i?c.lineTo(X(i),Y(v)):c.moveTo(X(i),Y(v)));c.strokeStyle=col;c.lineWidth=3;c.stroke()}
 PAGES.profile={show:renderProfile};
-$('#pf-reset').onclick=()=>{if(!confirm('Сбросить баланс, статистику и историю?'))return;const snd=S.sound;S=freshState();S.sound=snd;save();shownBal=S.bal;$('#bal').textContent=fmt(S.bal);renderProfile();toast('Прогресс сброшен')};
+$('#pf-reset').onclick=()=>{if(!confirm('Сбросить баланс, статистику и историю?'))return;const snd=S.sound;const rid=S.reset;S=freshState();S.sound=snd;S.reset=rid;S.ach={};S.ast={streak:0,best:0,games:[],peak:S.bal};save();shownBal=S.bal;$('#bal').textContent=fmt(S.bal);renderProfile();toast('Прогресс сброшен')};
 
 /* ---------- запуск ---------- */
 if(S.pkStack>0){S.bal+=S.pkStack;S.pkStack=0;save();renderBal()}
