@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- значок сайта: красно-золотая фишка казино с клевером удачи -->
+  <defs>
+    <radialGradient id="g" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ff4d5e"/><stop offset="1" stop-color="#a3001b"/></radialGradient>
+    <linearGradient id="au" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#d99a00"/></linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="url(#g)" stroke="url(#au)" stroke-width="3"/>
+  <g fill="#fff">
+    <rect x="29" y="2.5" width="6" height="9" rx="1.5"/><rect x="29" y="52.5" width="6" height="9" rx="1.5"/>
+    <rect x="2.5" y="29" width="9" height="6" rx="1.5"/><rect x="52.5" y="29" width="9" height="6" rx="1.5"/>
+    <g transform="rotate(45 32 32)"><rect x="29" y="2.5" width="6" height="9" rx="1.5"/><rect x="29" y="52.5" width="6" height="9" rx="1.5"/>
+    <rect x="2.5" y="29" width="9" height="6" rx="1.5"/><rect x="52.5" y="29" width="9" height="6" rx="1.5"/></g>
+  </g>
+  <circle cx="32" cy="32" r="17" fill="#1a0b2e" stroke="url(#au)" stroke-width="2"/>
+  <g fill="#3ddc84">
+    <circle cx="32" cy="25.5" r="5"/><circle cx="25.5" cy="32" r="5"/><circle cx="38.5" cy="32" r="5"/><circle cx="32" cy="38.5" r="5"/>
+  </g>
+  <path d="M32 33 q3 6 1 11" stroke="#3ddc84" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <circle cx="32" cy="32" r="2.6" fill="url(#au)"/>
+</svg>

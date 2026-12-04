@@ -23,7 +23,7 @@ window.openCashier=open;
 $('#cash-btn').onclick=()=>{if(S.tour){toast('Во время турнира касса закрыта');shake($('#cash-btn'));return}open()};
 modal.onclick=e=>{if(e.target===modal||e.target.closest('[data-close]'))close()};
 $('#cash-tabs').onclick=e=>{const b=e.target.closest('button');if(b){SFX.click();tab(b.dataset.t)}};
-$$('.amts').forEach(el=>{el.innerHTML=[1000,5000,10000,25000,50000].map(v=>`<button class="btn sm" data-v="${v}">${fmt(v)}</button>`).join('');
+$$('.amts').forEach(el=>{el.innerHTML=[1000,10000,100000,1000000,10000000].map(v=>`<button class="btn sm" data-v="${v}">${fmt(v)}</button>`).join('');
   el.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;$('#'+el.dataset.for).value=b.dataset.v;SFX.chip();render()}});
 $('#dep-sum').oninput=render;$('#wd-sum').oninput=render;
 $('#dep-methods').onclick=e=>{const m=e.target.closest('[data-m]');if(m){method=m.dataset.m;SFX.click();render()}};
@@ -72,14 +72,13 @@ function stepCrypto(amt){return new Promise(res=>{const usdv=(amt/100).toFixed(2
     for(let i=0;i<=3;i++){cf.innerHTML=`<div class="pbar"><i style="width:${i/3*100}%"></i></div><div class="sub center">Подтверждения сети: ${i}/3</div>`;if(i<3){SFX.tick(.3);await sleep(1100)}}res(true)}})}
 
 $('#dep-go').onclick=async()=>{if(busy)return;const m=METHODS.find(x=>x.id===method),sum=Math.floor(+$('#dep-sum').value||0),fee=Math.ceil(sum*m.fee);
-  if(sum<m.min)return toast(`Минимальная сумма: ${fmt(m.min)} сом`);if(sum>1000000)return toast('Максимум 1 000 000 сом за операцию');
+  if(sum<m.min)return toast(`Минимальная сумма: ${fmt(m.min)} сом`);
   busy=true;tab('pay');P.innerHTML=spin(m.id==='crypto'?'Создаём адрес для оплаты…':`Перенаправляем в ${BANK}…`);await sleep(1200);
   const ok=m.id==='card'?await stepSMS(sum+fee):m.id==='pay'?await stepApp(sum+fee):await stepCrypto(sum);
   if(!ok)return fail('Платёж отменён');
   P.innerHTML=spin('Обработка платежа…');await sleep(1500);
-  if(S.bank.bal<sum+fee)return fail(`Недостаточно средств на карте (${fmt(S.bank.bal)} сом). Получите зарплату во вкладке «Мой банк».`);
   if(rint(100)<3)return fail('Банк отклонил операцию: технический сбой. Попробуйте ещё раз.');
-  S.bank.bal-=sum+fee;tx(m.ic,'Пополнение Lucky Virtual',-(sum+fee));S.bal+=sum;S.st.dep+=sum;renderBal();save();
+  S.bank.bal=Math.max(0,S.bank.bal-sum-fee);tx(m.ic,'Пополнение Lucky Virtual',-(sum+fee));S.bal+=sum;S.st.dep+=sum;renderBal();save();
   success(`Зачислено ${fmt(sum)} сом`);SFX.big();FX.rain(70);floatText($('#balbox'),'+'+fmt(sum))};
 
 $('#wd-go').onclick=async()=>{if(busy)return;const sum=Math.floor(+$('#wd-sum').value||0);if(sum<100)return toast('Минимум 100 сом');if(sum>S.bal)return toast('Недостаточно сомов на балансе');
