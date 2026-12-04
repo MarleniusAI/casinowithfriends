@@ -7,7 +7,7 @@ const tot=cs=>cs.reduce((s,c)=>s+bv(c),0)%10;
 const BC={shoe:[],P:[],B:[],busy:false};S.bcRoad=S.bcRoad||[];
 const E={p:$('#bc-p'),b:$('#bc-b'),ps:$('#bc-ps'),bs:$('#bc-bs'),sp:$('#bc-side-p'),sb:$('#bc-side-b'),shoe:$('#bc-shoe'),meter:$('#bc-meter'),msg:$('#bc-msg'),deal:$('#bc-deal')};
 const getChip=chipBar($('#bc-chips'),100);
-const T=new BetTable($('#bc-zones'),'.zone',getChip);
+const T=new BetTable($('#bc-zones'),'.zone',getChip);T.rule='baccarat';
 T.onChange=()=>$('#bc-total').textContent=fmt(T.total());
 $('#bc-undo').onclick=()=>T.undo();$('#bc-clear').onclick=()=>T.clear();$('#bc-repeat').onclick=()=>T.repeat();
 

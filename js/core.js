@@ -146,13 +146,27 @@ function chipBar(el,def=100){let val=def;el.classList.add('chips');el.innerHTML=
   el.onclick=e=>{const c=e.target.closest('[data-chip]');if(!c)return;val=+c.dataset.chip;$$('.chip',el).forEach(x=>x.classList.toggle('on',x===c));SFX.chip()};return()=>val}
 function chipBadge(v){const c=[...CHIPS].reverse().find(([x])=>x<=v)||CHIPS[0];const s=document.createElement('span');s.className='chipb';s.style.setProperty('--c',c[1]);s.textContent=chipLabel(v);return s}
 function setBadge(el,v){$$(':scope>.chipb:not(.gone):not(.paid)',el).forEach(b=>b.remove());if(v>0)el.append(chipBadge(v))}
+/* ---------- Честная игра: запрещённые сочетания ставок ----------
+   Нельзя ставить одновременно на противоположные исходы (красное и чёрное, чёт и нечет…),
+   закрывать все три дюжины/колонки и обкладывать почти всё поле — так «страхуются» от проигрыша. */
+const BET_RULES={
+  roulette:{opp:[['red','black'],['even','odd'],['low','high']],groups:[['d1','d2','d3','дюжины'],['c1','c2','c3','колонки']],maxNums:18},
+  baccarat:{opp:[['P','B']]},
+  wheel:{maxKeys:3}};
+const BET_NAMES={red:'Красное',black:'Чёрное',even:'Чёт',odd:'Нечет',low:'1–18',high:'19–36',P:'Игрок',B:'Банкир'};
+function betBlock(rule,keys,k){const R=BET_RULES[rule];if(!R)return null;const has=new Set(keys);if(has.has(k))return null;
+  for(const[a,b]of R.opp||[])if((k===a&&has.has(b))||(k===b&&has.has(a)))return `Нельзя ставить одновременно на «${BET_NAMES[a]}» и «${BET_NAMES[b]}»`;
+  for(const g of R.groups||[])if(g.slice(0,3).includes(k)&&g.slice(0,3).filter(x=>x!==k).every(x=>has.has(x)))return `Нельзя закрыть все три ${g[3]} сразу`;
+  if(R.maxNums&&k[0]==='n'&&[...has].filter(x=>x[0]==='n').length>=R.maxNums)return `Не больше ${R.maxNums} отдельных чисел за одно вращение`;
+  if(R.maxKeys&&has.size>=R.maxKeys)return `Не больше ${R.maxKeys} разных секторов за одно вращение`;
+  return null}
 class BetTable{
   constructor(root,sel,getChip){BetTable.all.push(this);this.root=root;this.sel=sel;this.getChip=getChip;this.bets={};this.stack=[];this.last=null;this.lock=false;this.onChange=null;
     root.addEventListener('click',e=>{const z=e.target.closest(sel);if(!z||this.lock)return;this.add(z.dataset.k,this.getChip())});
     root.addEventListener('contextmenu',e=>{const z=e.target.closest(sel);if(!z)return;e.preventDefault();if(!this.lock)this.removeKey(z.dataset.k)})}
   total(){return Object.values(this.bets).reduce((a,b)=>a+b,0)}
   changed(){this.onChange&&this.onChange();renderBal()}
-  add(k,v){if(v>S.bal-pendingBets()+1e-9){toast('Недостаточно фишек');shake($('#balbox'));return}this.bets[k]=(this.bets[k]||0)+v;this.stack.push([k,v]);this.badge(k);SFX.chip();this.changed()}
+  add(k,v){const bb=betBlock(this.rule,Object.keys(this.bets),k);if(bb){toast('🚫 '+bb);shake(this.el(k)||this.root);return}if(v>S.bal-pendingBets()+1e-9){toast('Недостаточно фишек');shake($('#balbox'));return}this.bets[k]=(this.bets[k]||0)+v;this.stack.push([k,v]);this.badge(k);SFX.chip();this.changed()}
   removeKey(k){if(!this.bets[k])return;delete this.bets[k];this.stack=this.stack.filter(s=>s[0]!==k);this.badge(k);SFX.click();this.changed()}
   undo(){if(this.lock)return;const s=this.stack.pop();if(!s)return;this.bets[s[0]]-=s[1];if(this.bets[s[0]]<=0)delete this.bets[s[0]];this.badge(s[0]);SFX.click();this.changed()}
   clear(){if(this.lock)return;for(const k in this.bets){const b=this.el(k)?.querySelector('.chipb');if(b){b.classList.add('gone');setTimeout(()=>b.remove(),550)}}this.bets={};this.stack=[];this.changed()}
@@ -172,13 +186,24 @@ function faceHTML(c){const court='JQK'.includes(c.r);return `<div class="cr tl">
 function makeCard(c,down=false){const d=document.createElement('div');d.className='card3d'+(down?' down':'');d.innerHTML=`<div class="inner"><div class="face front${c&&isRed(c.s)?' red':''}">${c?faceHTML(c):''}</div><div class="face back"></div></div>`;return d}
 function setCardFace(el,c){const f=el.querySelector('.front');f.className='face front'+(isRed(c.s)?' red':'');f.innerHTML=faceHTML(c)}
 // Карта вылетает из «башмака» (from), ложится и переворачивается.
+/* карта «прилетает» в своё место из точки rect (откуда её взяли) */
+function flyFrom(el,rect,{delay=0,rot=-10,cls='fly'}={}){if(!el||!rect)return;const b=el.getBoundingClientRect();
+  el.style.setProperty('--fx',(rect.left+rect.width/2-b.left-b.width/2)+'px');el.style.setProperty('--fy',(rect.top+rect.height/2-b.top-b.height/2)+'px');
+  el.style.setProperty('--fr',rot+'deg');el.style.setProperty('--fs',clamp(rect.width/(b.width||1),.55,1.1).toFixed(2));if(delay)el.style.animationDelay=delay+'ms';el.classList.add(cls)}
+/* копии карт скользят от своих мест к цели (в «бито», в руку) и исчезают */
+function ghostTo(els,target,{fade=true,dur=520}={}){if(!els.length||!target)return;const t=target.getBoundingClientRect();
+  els.forEach((el,i)=>{const r=el.getBoundingClientRect();if(!r.width)return;const g=el.cloneNode(true);g.classList.remove('dk-new','fly','dealing');g.classList.add('ghost');
+    Object.assign(g.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',margin:0,zIndex:60,pointerEvents:'none',transition:`transform ${dur}ms cubic-bezier(.5,0,.3,1) ${i*45}ms,opacity ${dur}ms ease-in ${i*45}ms`});
+    document.body.append(g);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{g.style.transform=`translate(${t.left+t.width/2-r.left-r.width/2}px,${t.top+t.height/2-r.top-r.height/2}px) rotate(${(i%2?1:-1)*(12+i*3)}deg) scale(.7)`;if(fade)g.style.opacity='0'}));
+    setTimeout(()=>g.remove(),dur+i*45+80)})}
 async function dealTo(box,c,{down=false,from=null}={}){
   const el=makeCard(c,true);box.append(el);
   if(from){const a=from.getBoundingClientRect(),b=el.getBoundingClientRect();el.style.setProperty('--fx',(a.left+a.width/2-b.left-b.width/2)+'px');el.style.setProperty('--fy',(a.top+a.height/2-b.top-b.height/2)+'px')}
   el.classList.add('dealing');SFX.card();await sleep(320);
-  if(!down){el.classList.remove('down');SFX.flip();await sleep(240)}
+  if(!down){el.classList.add('lift');el.classList.remove('down');SFX.flip();setTimeout(()=>el.classList.remove('lift'),480);await sleep(240)}
   return el}
-async function sweep(...boxes){const cs=boxes.flatMap(b=>$$('.card3d',b));if(!cs.length)return;cs.forEach((c,i)=>{c.style.transitionDelay=i*30+'ms';c.classList.add('sweep')});SFX.card();await sleep(420+cs.length*30);boxes.forEach(b=>b.innerHTML='')}
+async function sweep(...boxes){const cs=boxes.flatMap(b=>$$('.card3d',b));if(!cs.length)return;cs.forEach((c,i)=>{c.style.animationDelay=i*35+'ms';c.classList.add('sweep')});SFX.card();await sleep(520+cs.length*35);boxes.forEach(b=>b.innerHTML='')}
 
 /* ======================= Навигация ======================= */
 const GAMES=[

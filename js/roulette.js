@@ -92,7 +92,7 @@ const getChip=chipBar($('#rl-chips'),100);
 function rlWin(k,n){if(k[0]==='n')return +k.slice(1)===n?36:0;if(n===0)return 0;
   switch(k){case'red':return REDS.has(n)?2:0;case'black':return REDS.has(n)?0:2;case'even':return n%2===0?2:0;case'odd':return n%2?2:0;case'low':return n<=18?2:0;case'high':return n>=19?2:0;
     case'd1':return n<=12?3:0;case'd2':return n>12&&n<=24?3:0;case'd3':return n>24?3:0;case'c1':return n%3===1?3:0;case'c2':return n%3===2?3:0;case'c3':return n%3===0?3:0}return 0}
-const T=new BetTable($('#rl-board'),'.cell',getChip);
+const T=new BetTable($('#rl-board'),'.cell',getChip);T.rule='roulette';
 T.onChange=()=>$('#rl-total').textContent=fmt(T.total());
 $('#rl-undo').onclick=()=>T.undo();$('#rl-clear').onclick=()=>T.clear();$('#rl-repeat').onclick=()=>T.repeat();
 // подсветка чисел, которые покрывает внешняя ставка

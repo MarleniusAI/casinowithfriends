@@ -14,7 +14,7 @@ class Server{
   open(){clearTimeout(this.tm);this.phase='bet';this.bets={};this.ready=new Set();this.end=0;this.result=null;this.res={};this.api.sync()}
   total(pid){return Object.values(this.bets[pid]||{}).reduce((a,b)=>a+b,0)}
   act(pid,m){const a=this.api;
-    if(m.a==='bet'&&this.phase==='bet'){const amt=Math.floor(+m.amt);if(!KEYS.has(m.k)||!(amt>0)||amt>100000)return;if(a.bal(pid)<amt)return;
+    if(m.a==='bet'&&this.phase==='bet'){const amt=Math.floor(+m.amt);if(!KEYS.has(m.k)||!(amt>0)||amt>100000)return;if(a.bal(pid)<amt)return;if(betBlock('roulette',Object.keys(this.bets[pid]||{}),m.k))return;
       a.wallet(pid,-amt);const b=this.bets[pid]||(this.bets[pid]={});b[m.k]=(b[m.k]||0)+amt;this.ready.delete(pid);
       if(!this.end){this.end=Date.now()+BET_MS;this.tm=setTimeout(()=>this.spin(),BET_MS)}a.ev({k:'chip'});a.sync()}
     else if(m.a==='clear'&&this.phase==='bet'){const t=this.total(pid);if(t){a.wallet(pid,t);delete this.bets[pid];this.ready.delete(pid);a.sync()}}
@@ -45,7 +45,7 @@ class Client{
       <div class="olr-ctl"><div id="olr-chips"></div><button class="btn" id="olr-clear">Убрать мои ставки</button><button class="btn primary" id="olr-ready">Готов (крутить, когда готовы все)</button><span class="sub" id="olr-my"></span></div>
       <div class="olr-res" id="olr-res"></div></div>`;
     this.dealer=new Dealer($('#olr-dealer',box),DEALERS.roulette);this.getChip=chipBar($('#olr-chips',box),100);this.fillTrack(rint(37),false);
-    $('#olr-board',box).onclick=e=>{const c=e.target.closest('[data-k]');if(!c||!this.v||this.v.phase!=='bet')return;const amt=this.getChip();if(!canBet(amt+this.pend()))return;api.send({a:'bet',k:c.dataset.k,amt});SFX.chip();pop(c)};
+    $('#olr-board',box).onclick=e=>{const c=e.target.closest('[data-k]');if(!c||!this.v||this.v.phase!=='bet')return;const amt=this.getChip();const bb=betBlock('roulette',Object.keys(this.v.bets[this.api.me()]||{}),c.dataset.k);if(bb){toast('🚫 '+bb);shake(c);return}if(!canBet(amt+this.pend()))return;api.send({a:'bet',k:c.dataset.k,amt});SFX.chip();pop(c)};
     $('#olr-clear',box).onclick=()=>api.send({a:'clear'});$('#olr-ready',box).onclick=()=>{api.send({a:'ready'});SFX.click()};
     this.place();this.ro=new ResizeObserver(()=>this.place());this.ro.observe(box);this.iv=setInterval(()=>this.tick(),200);setTimeout(()=>this.dealer.say('Добро пожаловать за общий стол! Делайте ставки.'),300)}
   place(){const v=this.box.clientWidth<560,B=$('#olr-board',this.box);if(this.vert===v)return;this.vert=v;B.classList.toggle('vert',v);

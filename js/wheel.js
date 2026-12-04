@@ -41,7 +41,7 @@ draw(0);
 
 const getChip=chipBar($('#wf-chips'),100);
 $('#wf-zones').innerHTML=KEYS.map(k=>{const t=TY[k];return `<div class="wzn" data-k="${k}" style="--zc:${t.c};--zt:${t.t}">${t.l}<small>${NAMES[k]?NAMES[k]+' · ':''}${t.p}:1</small></div>`}).join('');
-const T=new BetTable($('#wf-zones'),'.wzn',getChip);
+const T=new BetTable($('#wf-zones'),'.wzn',getChip);T.rule='wheel';
 T.onChange=()=>$('#wf-total').textContent=fmt(T.total());
 $('#wf-undo').onclick=()=>T.undo();$('#wf-clear').onclick=()=>T.clear();$('#wf-repeat').onclick=()=>T.repeat();
 function renderLast(fresh){$('#wf-last').innerHTML=S.wfLast.slice(0,16).map((k,i)=>`<span class="hc${fresh&&!i?' in':''}" style="background:${TY[k].c};color:${TY[k].t}">${TY[k].l}</span>`).join('')}
