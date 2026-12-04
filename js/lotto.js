@@ -54,10 +54,14 @@ PAGES.lotto={show(){D.active=true;startLoop()},hide(){D.active=false}};
 draw();
 
 /* ---------- билет ---------- */
-const LT={sel:new Set(),busy:false};
+/* Режим владельца: шесть шаров тиража выбираются заранее (в порядке выкатывания) */
+const LT={sel:new Set(),busy:false,next:null};
+function ltPeek(){if(!LT.next)return;const h=LT.next.filter(n=>LT.sel.has(n)).length;peek('lotto','Выкатятся: '+LT.next.join(' → ')+(LT.sel.size?`<br>Совпадёт <b>${h}</b> из 6`:''))}
+function ltRoll(){LT.next=shuffle(range(1,45)).slice(0,6);ltPeek()}
+ltRoll();
 $('#lt-grid').innerHTML=range(1,45).map(n=>`<div class="lnum" data-n="${n}">${n}</div>`).join('');
 const nums=$$('.lnum');
-function ltRender(drawn=new Set()){nums.forEach(e=>{const n=+e.dataset.n;e.classList.toggle('sel',LT.sel.has(n));e.classList.toggle('drawn',drawn.has(n));e.classList.toggle('match',drawn.has(n)&&LT.sel.has(n))});$('#lt-cnt').textContent=LT.sel.size}
+function ltRender(drawn=new Set()){nums.forEach(e=>{const n=+e.dataset.n;e.classList.toggle('sel',LT.sel.has(n));e.classList.toggle('drawn',drawn.has(n));e.classList.toggle('match',drawn.has(n)&&LT.sel.has(n))});$('#lt-cnt').textContent=LT.sel.size;ltPeek()}
 $('#lt-grid').onclick=e=>{const d=e.target.closest('.lnum');if(!d||LT.busy)return;const n=+d.dataset.n;if(LT.sel.has(n))LT.sel.delete(n);else if(LT.sel.size<6)LT.sel.add(n);else return toast('Уже выбрано 6 чисел');SFX.click();ltRender()};
 $('#lt-quick').onclick=()=>{if(LT.busy)return;LT.sel=new Set(shuffle(range(1,45)).slice(0,6));SFX.chips();ltRender();nums.filter(e=>LT.sel.has(+e.dataset.n)).forEach(pop)};
 $('#lt-clear').onclick=()=>{if(LT.busy)return;LT.sel.clear();ltRender()};
@@ -66,7 +70,7 @@ $('#lt-play').onclick=async()=>{if(LT.busy)return;if(LT.sel.size!==6){toast('В�
   if(D.balls.length<45)fill();
   const ds=new Set();ltRender(ds);D.spin=true;startLoop();D.air=SFX.loop(700,.07,'bandpass');
   await sleep(1800);
-  const drawn=shuffle(range(1,45)).slice(0,6);
+  const drawn=LT.next;
   for(const n of drawn){await sleep(1000);const b=D.balls.find(x=>x.n===n);if(b)b.out=true;SFX.drop();await sleep(450);
     ds.add(n);const m=LT.sel.has(n);dealer.say('Шар номер '+n+(m?'. Есть совпадение!':''),{voice:true});$('#lt-balls').insertAdjacentHTML('beforeend',`<div class="lball${m?' m':''}" style="--bc:${colorN(n)}"><b>${n}</b></div>`);ltRender(ds);
     if(m){SFX.gem(ds.size*2);FX.at($('#lt-balls').lastElementChild,20,{speed:5})}else SFX.clack()}
@@ -76,6 +80,6 @@ $('#lt-play').onclick=async()=>{if(LT.busy)return;if(LT.sel.size!==6){toast('В�
   dealer.say(`Тираж окончен. Угадано ${m} из шести.`+(pay>bet?' Поздравляю!':''));
   banner($('#lt-msg'),`Угадано: ${m} из 6`+(pay?` · выигрыш ${fmt(pay)}`:''),pay>bet?'win':pay?'push':'lose');
   if(pay)give(pay);else SFX.lose();
-  logBet('Лото 6/45',bet,pay,`угадано ${m}`);LT.busy=false;$('#lt-play').disabled=false};
+  logBet('Лото 6/45',bet,pay,`угадано ${m}`);LT.busy=false;$('#lt-play').disabled=false;ltRoll()};
 ltRender();
 })();

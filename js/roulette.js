@@ -35,9 +35,12 @@ const rimImg=document.createElement('canvas');rimImg.width=rimImg.height=720;
 
 /* ---------- состояние ---------- */
 const cv=$('#rl-wheel'),ctx=cv.getContext('2d');
-const rl={rot:0,rel:0,br:BALL_POCKET,spin:null,hl:null,active:false,looping:false,prev:0,busy:false};
+const rl={next:0,rot:0,rel:0,br:BALL_POCKET,spin:null,hl:null,active:false,looping:false,prev:0,busy:false};
 S.rlLast=S.rlLast||[];
 
+// Режим владельца: заранее выбираем следующее число и показываем его в «Будущем»
+function preRoll(){rl.next=rint(37);const n=rl.next,c=colorOf(n);peek('roulette',`Выпадет <b>${n}</b> ${{g:'🟢 зеро',r:'🔴 красное',b:'⚫ чёрное'}[c]}`)}
+preRoll();
 function drawBall(x,y){ctx.beginPath();ctx.arc(x+3,y+4,BALL_R,0,TAU);ctx.fillStyle='rgba(0,0,0,.45)';ctx.fill();
   const g=ctx.createRadialGradient(x-3,y-4,1,x,y,BALL_R);g.addColorStop(0,'#fff');g.addColorStop(.6,'#e4e4e4');g.addColorStop(1,'#8a8a8a');ctx.beginPath();ctx.arc(x,y,BALL_R,0,TAU);ctx.fillStyle=g;ctx.fill()}
 function draw(now){
@@ -125,12 +128,12 @@ function resolve(n,tot){
   logBet('Рулетка',tot,pay,'выпало '+n);
   S.rlLast.unshift(n);if(S.rlLast.length>100)S.rlLast.length=100;save();renderStats(true);
   setTimeout(()=>$$('#rl-board .cell.win').forEach(c=>c.classList.remove('win')),2600);
-  rl.busy=false;T.lock=false;$('#rl-spin').disabled=false}
+  rl.busy=false;T.lock=false;$('#rl-spin').disabled=false;preRoll()}
 $('#rl-spin').onclick=()=>{
   if(rl.busy)return;const tot=T.total();if(!tot){toast('Поставьте фишки на поле');shake($('#rl-board'));return}if(!canBet(tot))return;
   rl.busy=true;T.lock=true;$('#rl-spin').disabled=true;take(tot);T.last={...T.bets};rl.hl=null;SFX.chips();
   $('#rl-result').textContent='Шарик запущен… ставок больше нет';dealer.act('spin');dealer.say('Ставки сделаны. Ставок больше нет!');
-  const n=rint(37),idx=ORDER.indexOf(n);
+  const n=rl.next,idx=ORDER.indexOf(n);
   const s={t0:performance.now(),T:8800,Td:6800,w0:rl.rot,idle:IDLE,extra:TAU*3.2,rel0:rl.rel,br0:rl.br,idx,bounces:4+rint(3),lastB:-1,diam:false,settled:false,roll:SFX.loop(900,.12)};
   s.D=(((rl.rel-idx*SEG)%TAU)+TAU)%TAU+TAU*9;   // шарик закончит ровно в лунке выпавшего числа
   s.done=()=>{rl.rel=idx*SEG;rl.rot%=TAU;s.w0-=0;resolve(n,tot)};

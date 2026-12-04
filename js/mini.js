@@ -6,12 +6,19 @@
 $$('[data-mt]').forEach(b=>b.onclick=()=>{$$('[data-mt]').forEach(x=>x.classList.toggle('on',x===b));
   $('#mini-mn').hidden=b.dataset.mt!=='mn';$('#mini-sc').hidden=b.dataset.mt!=='sc';SFX.click()});
 
+/* режим владельца: обе мини-игры делят одну плашку, поэтому собираем текст из двух частей */
+const PK={mn:'',sc:''};
+function peekMini(){peek('mini',(PK.mn?'Напёрстки: '+PK.mn:'')+(PK.mn&&PK.sc?'<br>':'')+(PK.sc?'Скретч: '+PK.sc:''))}
 /* ---------- НАПЁРСТКИ ---------- */
 const LV=[{n:10,ms:270},{n:14,ms:200},{n:18,ms:150},{n:24,ms:115}];
 const MN={lvl:0,busy:false,pick:false,bet:0,cups:[],ballSlot:0};
 const stage=$('#mini-stage'),goBtn=$('#mini-mn-go'),msg=$('#mini-mn-msg');
 for(let i=0;i<3;i++){const c=document.createElement('div');c.className='mini-cup';c.innerHTML='<div class="mini-ball"></div><div class="mini-body"></div>';
   c.ps=i;c.hasBall=false;stage.appendChild(c);MN.cups.push(c);c.onclick=()=>choose(c)}
+// режим владельца: заранее бросаем слот шарика и показываем его (слоты слева направо)
+MN.next=null;
+function preRollMn(){MN.next={target:rint(3),start:rint(3)};PK.mn='шарик в конце под стаканчиком <b>№'+(MN.next.target+1)+'</b> (слева направо)';peekMini()}
+preRollMn();
 const slotX=s=>{const W=stage.clientWidth,cw=MN.cups[0].offsetWidth;return s*W/3+(W/3-cw)/2};
 function place(){MN.cups.forEach(c=>{c.style.transform=`translate(${slotX(c.ps)}px,0)`})}
 function resetBall(){MN.cups.forEach(c=>{c.hasBall=false;c.classList.remove('win','chosen','pick')});const b=$$('.mini-ball',stage);b.forEach(x=>x.style.display='none')}
@@ -38,8 +45,8 @@ goBtn.onclick=async()=>{
   MN.busy=true;MN.pick=false;goBtn.disabled=true;take(bet);MN.bet=bet;banner(msg,'');
   $('#mini-mn-bet').innerHTML=`На кону: <b>${fmt(bet)}</b> · угадаете — получите <b>${fmt(Math.round(bet*290)/100)}</b>`;$('#mini-mn-bet').classList.add('on');
   resetBall();MN.cups.forEach(c=>c.classList.remove('up'));place();await sleep(250);
-  const target=rint(3);                       // исход определён заранее: слот шарика в конце
-  const start=rint(3);                        // начальный слот
+  const target=MN.next.target;                // исход определён заранее: слот шарика в конце
+  const start=MN.next.start;                  // начальный слот
   const holder=cupAt(start);holder.hasBall=true;holder.querySelector('.mini-ball').style.display='';
   holder.classList.add('up');SFX.card();await sleep(600);holder.classList.remove('up');SFX.card();await sleep(300);
   const lv=LV[MN.lvl],sw=planSwaps(lv.n,start,target);
@@ -57,7 +64,7 @@ async function choose(c){
   banner(msg,win?`Угадали! Выигрыш ${fmt(pay)}`:'Не угадали — шарик под другим стаканчиком',win?'win':'lose');
   logBet('Напёрстки',MN.bet,pay,`${LV[MN.lvl].n} перестановок`);
   $('#mini-mn-bet').innerHTML=win?`Ставка <b>${fmt(MN.bet)}</b> → выигрыш <b class="pos">+${fmt(pay-MN.bet)}</b>`:`Ставка <b>${fmt(MN.bet)}</b> проиграна`;$('#mini-mn-bet').classList.remove('on');
-  MN.busy=false;goBtn.disabled=false;goBtn.textContent='Ещё раз';
+  preRollMn();MN.busy=false;goBtn.disabled=false;goBtn.textContent='Ещё раз';
 }
 
 /* ---------- СКРЕТЧ-КАРТА ---------- */
@@ -83,10 +90,14 @@ function genCard(){
   }else cells=shuffle(SYM.flatMap(s=>[s[0],s[0]])).slice(0,9);
   return {win,cells};
 }
+// режим владельца: заранее генерируем следующую карту и показываем, что на ней
+function preRollSc(){SC.next=genCard();const w=SC.next.win;
+  PK.sc=(w?w[0]+w[0]+w[0]+' ×'+w[1]:'ничего не совпадёт')+'<br>'+[0,3,6].map(i=>SC.next.cells.slice(i,i+3).join('')).join('<br>');peekMini()}
+preRollSc();
 function newCard(){
   const bet=getBet('sc');if(!canBet(bet))return;
   take(bet);SC.bet=bet;SC.state='play';SC.steps=0;
-  const c=genCard();SC.win=c.win;SC.cells=c.cells;
+  const c=SC.next;SC.next=null;SC.win=c.win;SC.cells=c.cells;
   cellsEl.innerHTML=c.cells.map(s=>`<div class="mini-cell" data-s="${s}">${s}</div>`).join('');
   $$('.pr',$('#mini-pay')).forEach(x=>x.classList.remove('hit'));
   cv.classList.remove('gone');drawCover();banner(smsg,'');
@@ -120,7 +131,7 @@ function finish(){
   if(pay>0){give(pay);if(pay>SC.bet)FX.at(cellsEl,30,{speed:7})}else{SFX.lose()}
   banner(smsg,!w?'Ничего не совпало':pay>SC.bet?`Выигрыш ${fmt(pay)} (×${w[1]})`:`${w[0]}×3 — возврат ставки`,pay>SC.bet?'win':'lose');
   logBet('Скретч-карта',SC.bet,pay,w?`${w[0]}×3`:'нет совпадений');
-  buyBtn.disabled=false;buyBtn.textContent='Новая карта';
+  preRollSc();buyBtn.disabled=false;buyBtn.textContent='Новая карта';
 }
 drawCover();cellsEl.innerHTML=Array(9).fill('<div class="mini-cell">❔</div>').join('');
 window.addEventListener('resize',place);

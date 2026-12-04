@@ -51,7 +51,7 @@ function explode(){CR.state='crashed';CR.tone&&CR.tone.stop();CR.tone=null;
   CR.shake=24;SFX.boom();setM('💥 '+CR.m.toFixed(2)+'×','boom');
   info.textContent=CR.cashed?`Вы успели: +${fmt(CR.paid-CR.bet)}`:`Ракета взорвалась. Ставка ${fmt(CR.bet)} проиграна`;
   logBet('Краш',CR.bet,CR.paid,'краш ×'+CR.m.toFixed(2),{quiet:true});
-  S.crLast.unshift(CR.m);if(S.crLast.length>30)S.crLast.length=30;save();renderLast(true);
+  preRoll();S.crLast.unshift(CR.m);if(S.crLast.length>30)S.crLast.length=30;save();renderLast(true);
   btn.disabled=true;setTimeout(()=>{btn.disabled=false;btn.textContent='Ставка';btn.className='btn primary lg';$('#cr-bet').disabled=false},1200)}
 function cash(m){if(CR.cashed||CR.state!=='run')return;CR.cashed=true;const pay=Math.floor(CR.bet*m*100)/100;give(pay);CR.paid=pay;
   SFX.coin();FX.at(btn,40,{shape:'coin',speed:7});floatText(btn,'+'+fmt(pay));if(m>=10)bigWin(pay,m);
@@ -59,11 +59,14 @@ function cash(m){if(CR.cashed||CR.state!=='run')return;CR.cashed=true;const pay=
 function renderLast(fresh){$('#cr-last').innerHTML=S.crLast.slice(0,20).map((x,i)=>`<span class="hc${fresh&&!i?' in':''}" style="color:${x>=10?'#f5c542':x>=2?'#3ddc84':'#ff7a80'}">${x.toFixed(2)}×</span>`).join('')}
 renderLast(false);
 
+// режим владельца: заранее бросаем точку краша следующего раунда и показываем её
+function preRoll(){const u=rfloat();CR.next=Math.max(1,Math.floor(99/(1-u))/100);peek('crash','Краш на <b>×'+CR.next.toFixed(2)+'</b>')}
+preRoll();
 btn.onclick=()=>{
   if(CR.state==='run'){if(!CR.cashed)cash(Math.min(Math.floor(CR.m*100)/100,CR.crash));return}
   const bet=getBet('cr');if(!canBet(bet))return;take(bet);SFX.chips();
   CR.bet=bet;CR.cashed=false;CR.paid=0;CR.auto=+$('#cr-auto').value||0;
-  const u=rfloat();CR.crash=Math.max(1,Math.floor(99/(1-u))/100);   // P(краш ≥ x) = 0.99/x
+  CR.crash=CR.next;   // P(краш ≥ x) = 0.99/x (значение заранее брошено в preRoll)
   CR.state='run';CR.t0=performance.now();CR.el=0;CR.m=1;CR.tone=SFX.osc(140,.02,'triangle');
   btn.textContent='Забрать';btn.className='btn green lg';$('#cr-bet').disabled=true;info.textContent=CR.auto>1?`Автовывод на ×${CR.auto}`:'Нажмите «Забрать», пока ракета летит';setM('1.00×');startLoop()};
 draw();

@@ -52,9 +52,12 @@ function loop(now){raf=0;const G=geo();
   draw(now);if(PL.balls.length||Object.values(PL.slotHit).some(h=>now-h<450)||Object.values(PL.flash).some(h=>now-h<350))raf=requestAnimationFrame(loop)}
 const kick=()=>{if(!raf)raf=requestAnimationFrame(loop)};
 
+// режим владельца: заранее бросаем 16 шагов влево/вправо (хватит для любых рядов) и показываем итоговую ячейку
+function rollBits(){PL.bits=Array.from({length:16},()=>Math.random()<.5?1:0);peekPl()}
+function peekPl(){let k=0;for(let r=0;r<PL.rows;r++)k+=PL.bits[r];peek('plinko','Шарик упадёт в ячейку <b>№'+(k+1)+'</b> из '+(PL.rows+1)+': <b>×'+table(PL.rows,PL.risk).m[k]+'</b>')}
 function drop(){const bet=getBet('pl');if(!canBet(bet))return false;take(bet);SFX.chip();
   // путь задаётся заранее: k[r] — сколько раз шарик ушёл вправо до ряда r
-  const k=[0];for(let r=0;r<PL.rows;r++)k.push(k[r]+(Math.random()<.5?1:0));
+  const k=[0];for(let r=0;r<PL.rows;r++)k.push(k[r]+PL.bits[r]);rollBits();
   PL.balls.push({bet,k,rows:PL.rows,risk:PL.risk,t0:performance.now(),hit:-1});lockUI();kick();return true}
 function land(b,now){const n=b.rows,k=b.k[n],mult=table(n,b.risk).m[k],pay=Math.round(b.bet*mult*100)/100;PL.slotHit[k]=now;
   if(pay>0)give(pay);logBet('Плинко',b.bet,pay,`${n} рядов, ${RISK[b.risk][2].toLowerCase()} риск: ×${mult}`,{quiet:true});
@@ -68,10 +71,10 @@ function seg(){$$('#pl-rows button').forEach(b=>b.classList.toggle('on',+b.datas
 
 $('#pl-rows').innerHTML=ROWS.map(r=>`<button data-r="${r}">${r}</button>`).join('');
 $('#pl-risk').innerHTML=Object.entries(RISK).map(([k,v])=>`<button data-k="${k}" data-tip="${k==='low'?'Выплаты ровнее: проигрыш маленький, но и большие множители скромнее.':k==='mid'?'Золотая середина между частыми мелкими и редкими крупными выигрышами.':'В центре почти всё сгорает, зато на краях множители огромные.'}">${v[2]}</button>`).join('');
-$('#pl-rows').onclick=e=>{const b=e.target.closest('[data-r]');if(!b||PL.balls.length)return;PL.rows=S.plRows=+b.dataset.r;save();seg();info();draw(performance.now());SFX.click()};
-$('#pl-risk').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||PL.balls.length)return;PL.risk=S.plRisk=b.dataset.k;save();seg();info();draw(performance.now());SFX.click()};
+$('#pl-rows').onclick=e=>{const b=e.target.closest('[data-r]');if(!b||PL.balls.length)return;PL.rows=S.plRows=+b.dataset.r;save();seg();info();peekPl();draw(performance.now());SFX.click()};
+$('#pl-risk').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||PL.balls.length)return;PL.risk=S.plRisk=b.dataset.k;save();seg();info();peekPl();draw(performance.now());SFX.click()};
 $('#pl-drop').onclick=()=>drop();
 $('#pl-drop10').onclick=async()=>{const b=$('#pl-drop10');if(b.disabled)return;b.disabled=true;for(let i=0;i<10;i++){if(!drop())break;await sleep(170)}b.disabled=false};
-seg();info();renderLast();fit();
+seg();info();renderLast();fit();rollBits();
 PAGES.plinko={show(){fit();draw(performance.now())}};
 })();

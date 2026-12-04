@@ -25,9 +25,9 @@ async function flip(res){C.busy=true;info();SFX.flip&&SFX.flip();
   wrap.classList.add('fly');
   await tween(1200,e=>{const y=-Math.sin(Math.PI*e)*H;setAng(from+(to-from)*e,y)},t=>1-Math.pow(1-t,2));
   C.ang=to%360;setAng(C.ang,0);wrap.classList.remove('fly');wrap.classList.add('land');setTimeout(()=>wrap.classList.remove('land'),300);
-  const a=S.cnLast||[];a.push(res);S.cnLast=a.slice(-20);save();hist();C.busy=false}
+  const a=S.cnLast||[];a.push(res);S.cnLast=a.slice(-20);save();hist();peekQ();C.busy=false}
 async function toss(){if(C.state!=='play'||C.busy)return;
-  const guess=C.side,res=rint(2)===0?'h':'t';await flip(res);
+  const guess=C.side,res=C.q.shift();C.q.push(rint(2)===0?'h':'t');await flip(res);
   if(res===guess){C.k++;SFX.gem(C.k);FX.at(coin,14,{shape:'coin',speed:5,up:2});pop($('#cn-mult'));
     if(C.k>=MAX){payout();return}
     banner(msg,`${lab(res)}! Угадали: ×${mult(C.k).toFixed(2)}. Забрать или бросить ещё?`,'win');info()}
@@ -40,5 +40,8 @@ btn.onclick=()=>{if(C.state==='play'||C.busy)return;const bet=getBet('cn');if(!c
   C.bet=bet;C.k=0;C.state='play';banner(msg,`Ставка принята. Ваш выбор: ${lab(C.side)}`,'');info();toss()};
 more.onclick=toss;
 cash.onclick=()=>{if(C.state==='play'&&C.k&&!C.busy)payout()};
-hist();info();setAng(0,0);
+// режим владельца: заранее бросаем очередь из MAX следующих монет (каждый бросок независим, 50/50)
+C.q=Array.from({length:MAX},()=>rint(2)===0?'h':'t');
+function peekQ(){peek('coin','Следующие броски:<br><b>'+C.q.map(x=>x==='h'?'О':'Р').join(' ')+'</b>')}
+hist();info();setAng(0,0);peekQ();
 })();

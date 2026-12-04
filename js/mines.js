@@ -24,16 +24,19 @@ btn.onclick=async()=>{
   if(M.state==='play'){if(M.open.size)cashout();return}
   const bet=getBet('mn');if(!canBet(bet))return;take(bet);SFX.chips();
   if(tiles.some(t=>t.classList.contains('open'))){reset();await sleep(350)}
-  M.mines=+sel.value;M.bet=bet;M.open=new Set();M.bombs=new Set(shuffle(range(0,24)).slice(0,M.mines));M.state='play';banner($('#mn-msg'),'Удачи! Ищите алмазы');info()};
+  M.mines=+sel.value;M.bet=bet;M.open=new Set();M.bombs=M.pre&&M.pre.n===M.mines?M.pre.b:new Set(shuffle(range(0,24)).slice(0,M.mines));M.pre=null;M.state='play';banner($('#mn-msg'),'Удачи! Ищите алмазы');info()};
 board.onclick=e=>{const t=e.target.closest('.tile');if(!t)return;openTile(+t.dataset.i)};
 rand.onclick=()=>{if(M.state!=='play')return;const free=range(0,24).filter(i=>!M.open.has(i));openTile(free[rint(free.length)])};
 function openTile(i){if(M.state!=='play'||M.open.has(i))return;M.open.add(i);
   if(M.bombs.has(i)){setTile(i,'bomb');tiles[i].classList.add('boom');M.state='over';SFX.boom();shake(board);FX.at(tiles[i],50,{col:'#ff8a2b',speed:9,shape:'circ'});
-    banner($('#mn-msg'),'Бум! Мина. Ставка проиграна','lose');logBet('Мины',M.bet,0,`мина после ${M.open.size-1} алм., ${M.mines} мин`);revealAll();info();return}
+    setTimeout(preRoll,0);banner($('#mn-msg'),'Бум! Мина. Ставка проиграна','lose');logBet('Мины',M.bet,0,`мина после ${M.open.size-1} алм., ${M.mines} мин`);revealAll();info();return}
   setTile(i,'gem');SFX.gem(M.open.size);FX.at(tiles[i],16,{col:'#4ad0ff',speed:5,up:2,size:5});pop($('#mn-mult'));
   if(safeLeft()===0){cashout();return}info()}
-function cashout(){const k=M.open.size,m=mult(k),pay=Math.floor(M.bet*m*100)/100;M.state='over';give(pay);SFX.coin();FX.at(btn,30,{shape:'coin',speed:7});
+function cashout(){setTimeout(preRoll,0);const k=M.open.size,m=mult(k),pay=Math.floor(M.bet*m*100)/100;M.state='over';give(pay);SFX.coin();FX.at(btn,30,{shape:'coin',speed:7});
   banner($('#mn-msg'),`Забрано ×${m.toFixed(2)} = ${fmt(pay)}`,'win');logBet('Мины',M.bet,pay,`${k} алм., ${M.mines} мин, ×${m.toFixed(2)}`);revealAll();info()}
-sel.onchange=()=>{M.mines=+sel.value;info()};
-info();
+// режим владельца: заранее раскладываем мины для текущего числа мин и показываем мини-сеткой
+function preRoll(){const n=+sel.value;M.pre={n,b:new Set(shuffle(range(0,24)).slice(0,n))};
+  peek('mines','Мины:<br><span style="font-family:monospace;line-height:1.1">'+range(0,4).map(r=>range(0,4).map(c=>M.pre.b.has(r*5+c)?'💣':'⬛').join('')).join('<br>')+'</span>')}
+sel.onchange=()=>{M.mines=+sel.value;preRoll();info()};
+preRoll();info();
 })();

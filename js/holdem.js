@@ -53,6 +53,11 @@ for(let i=0;i<N;i++){const [x,y]=POS[i];const root=document.createElement('div')
 const me=G.seats[0];me.av.textContent='😎';me.nm.textContent='Вы';
 const used=new Set();
 function newBot(s){const free=BOTS.filter(b=>!used.has(b.n));const b=free[rint(free.length)];if(s.ai)used.delete(s.ai.n);used.add(b.n);s.ai=b;s.name=b.n;s.av.textContent=b.av;s.nm.textContent=b.n;s.stack=G.bb*(60+rint(90));updSeat(s);pop(s.box)}
+/* Режим владельца: показываем карты соперников и будущие карты стола (из колоды: сжигание, флоп, тёрн, ривер) */
+const ct=c=>`<b${isRed(c.s)?' style="color:#ff6670"':''}>${c.r}${c.s}</b>`;
+function ownerPeek(){const d=G.deck.slice(),out=[];for(let st=G.street+1;st<=3;st++){d.pop();const n=st===1?3:1;out.push(d.splice(-n).reverse().map(ct).join(' '))}
+  const names=['Флоп','Тёрн','Ривер'].slice(G.street);const bots=G.seats.filter(s=>!s.human&&s.hole.length&&!s.folded).map(s=>`${s.name}: ${s.hole.map(ct).join(' ')}`);
+  peek('holdem',(bots.length?'Соперники: '+bots.join(' · ')+'<br>':'')+(out.length?out.map((t,i)=>names[i]+': '+t).join(' · '):'Карты стола открыты'))}
 function updSeat(s){s.st.textContent=s.allIn&&s.stack===0?'Олл-ин':fmt(s.stack)}
 function bubble(s,t){s.act.textContent=t;restartAnim(s.act,'on')}
 function clearActs(){G.seats.forEach(s=>s.act.classList.remove('on'))}
@@ -159,7 +164,7 @@ async function playHand(){
   commit(G.seats[sbI],G.sb);bubble(G.seats[sbI],'МБ '+fmt(G.sb));commit(G.seats[bbI],G.bb);bubble(G.seats[bbI],'ББ '+fmt(G.bb));
   G.cur=G.bb;G.minRaise=G.bb;G.street=0;await sleep(550);
   for(let r=0;r<2;r++)for(let k=0;k<N;k++){const s=G.seats[(sbI+k)%N],c=G.deck.pop();s.hole.push(c);dealer.act('deal');dealTo(s.cards,c,{from:dealerAv(),down:!s.human});s.els.push(s.cards.lastElementChild);await sleep(170)}
-  await sleep(700);clearActs();hint();
+  await sleep(700);clearActs();hint();ownerPeek();
   await bettingRound((bbI+1)%N);
   for(let st=1;st<=3;st++){
     if(alive()<=1)break;
@@ -169,10 +174,10 @@ async function playHand(){
     G.street=st;G.cur=0;G.minRaise=G.bb;G.deck.pop();   // сжигаем карту
     dealer.act('deal');dealer.say(['','Флоп','Тёрн','Ривер'][st],{voice:false});
     const n=st===1?3:1;for(let k=0;k<n;k++){const c=G.deck.pop();G.board.push(c);const p=dealTo(boardEl,c,{from:dealerAv()});G.boardEls.push(boardEl.lastElementChild);if(k===n-1)await p;else await sleep(150)}
-    hint();
+    hint();ownerPeek();
     if(actors>=2)await bettingRound((G.btn+1)%N);else await sleep(1000)}
   await collect();clearActs();setTurn(null);
-  await showdown();
+  await showdown();peekClear('holdem');
   G.running=false;ui();
   if(G.away){leave();return}
   if(me.stack<G.bb){dealer.say('У вас закончились фишки. Докупитесь?');showBuyin(true);return}

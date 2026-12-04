@@ -10,7 +10,11 @@ const H={on:false,busy:false,bet:0,mult:1,steps:0,skips:0,cur:null};
 S.hlLast=S.hlLast||[];
 const stage=$('#hl-stage'),ribbon=$('#hl-ribbon');
 const rv=c=>RANKS.indexOf(c.r)+2;
-const draw=()=>({r:RANKS[rint(13)],s:SUITS[rint(4)]});
+const roll=()=>({r:RANKS[rint(13)],s:SUITS[rint(4)]});
+// режим владельца: следующая карта бросается заранее; draw() отдаёт её и сразу бросает новую
+let nextC=roll();const showNext=()=>peek('hilo','Следующая карта: <b>'+nextC.r+nextC.s+'</b>');
+const draw=()=>{const c=nextC;nextC=roll();showNext();return c};
+showNext();
 const chUp=v=>(15-v)/13, chDn=v=>(v-1)/13;
 const fm=x=>x>=100?x.toFixed(1):x.toFixed(2);
 function stepMult(ch){return ch>0?0.98/ch:0}

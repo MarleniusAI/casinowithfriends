@@ -21,7 +21,11 @@ function start(){if(stake&&!canBet(stake))return;if(stake)take(stake);gen++;clea
   render(true);const f=g.ps[g.att];
   toast(g.firstTrump?`${f.id==='me'?'Вы ходите':'Первым ходит '+f.name} — младший козырь ${g.firstTrump.r}${g.firstTrump.s}`:`Первым ходит ${f.name}`);loop()}
 $('#dk-start').onclick=start;
-function render(reset){view.render(g.view('me'),{reset,overText:g.over?overText():'',overBtns:'<button class="btn primary lg" data-dka="again">Ещё партию</button><button class="btn" data-dka="menu">Настройки</button>'})}
+/* Режим владельца (только игра с ботами): карты соперников и следующие карты колоды */
+const ct=c=>`<b${isRed(c.s)?' style="color:#ff6670"':''}>${c.r}${c.s}</b>`;
+function ownerPeek(){if(g.over)return peekClear('durak');const bots=g.ps.filter(p=>p.bot&&!p.out).map(p=>`${p.name}: ${p.hand.map(ct).join(' ')||'—'}`);
+  peek('durak',bots.join('<br>')+'<br>Колода (след. карты): '+(g.deck.length?g.deck.slice(-3).reverse().map(ct).join(' '):'пуста'))}
+function render(reset){ownerPeek();view.render(g.view('me'),{reset,overText:g.over?overText():'',overBtns:'<button class="btn primary lg" data-dka="again">Ещё партию</button><button class="btn" data-dka="menu">Настройки</button>'})}
 $('#dk-box').addEventListener('click',e=>{const b=e.target.closest('[data-dka]');if(!b)return;SFX.click();if(b.dataset.dka==='again')start();else{$('#dk-setup').classList.remove('hide');$('#dk-box').classList.add('hide')}});
 let payTxt='';
 function overText(){return payTxt}

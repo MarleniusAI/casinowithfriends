@@ -6,11 +6,15 @@ const BJ={shoe:[],cut:0,hands:[],dealer:[],idx:0,phase:'bet',total:0,ins:0,hole:
 const dealer=new Dealer($('#bj-dealer-av'),DEALERS.blackjack);let bjGreet=false;
 const E={dealer:$('#bj-dealer'),dtot:$('#bj-dtot'),hands:$('#bj-hands'),shoe:$('#bj-shoe'),meter:$('#bj-meter'),msg:$('#bj-msg'),
   deal:$('#bj-deal'),hit:$('#bj-hit'),stand:$('#bj-stand'),dbl:$('#bj-double'),split:$('#bj-split'),act:$('#bj-act'),ins:$('#bj-ins'),bet:$('#bj-bet')};
+/* Режим владельца: закрытая карта дилера и следующие карты башмака */
+const ct=c=>`<b${isRed(c.s)?' style="color:#ff6670"':''}>${c.r}${c.s}</b>`;
+function bjPeek(){const h=BJ.holeCard;
+  peek('blackjack',(h?'Закрытая карта дилера: '+ct(h)+'<br>':'')+'Далее из башмака: '+BJ.shoe.slice(-3).reverse().map(ct).join(' '))}
 const cv=c=>c.r==='A'?11:'JQK'.includes(c.r)?10:+c.r;
 function hv(cs){let t=0,a=0;for(const c of cs){t+=cv(c);if(c.r==='A')a++}while(t>21&&a){t-=10;a--}return{t,soft:a>0}}
 const isBJ=cs=>cs.length===2&&hv(cs).t===21;
 const label=cs=>{const v=hv(cs);return v.soft&&v.t<21?`${v.t-10}/${v.t}`:v.t};
-function newShoe(quiet){BJ.shoe=newDeck(6);BJ.cut=70+rint(20);if(quiet)return;SFX.shuffle();toast('Новый башмак: 6 колод перетасованы')}
+function newShoe(quiet){BJ.shoe=newDeck(6);BJ.cut=70+rint(20);bjPeek();if(quiet)return;SFX.shuffle();toast('Новый башмак: 6 колод перетасованы')}
 function draw(){if(!BJ.shoe.length)newShoe();const c=BJ.shoe.pop();E.meter.style.width=(BJ.shoe.length/312*100)+'%';return c}
 const cur=()=>BJ.hands[BJ.idx];
 
@@ -21,14 +25,14 @@ function buildHands(){E.hands.innerHTML='';for(const h of BJ.hands){const b=docu
 function ui(){const p=BJ.phase;E.deal.classList.toggle('hide',p!=='bet');E.bet.disabled=p!=='bet';E.act.classList.toggle('hide',p!=='play');E.ins.classList.toggle('hide',p!=='ins');
   if(p==='play'){const h=cur();E.dbl.disabled=!(h.cards.length===2&&S.bal>=h.bet);E.split.disabled=!(h.cards.length===2&&cv(h.cards[0])===cv(h.cards[1])&&BJ.hands.length<4&&S.bal>=h.bet)}
   BJ.hands.forEach((h,i)=>h.box&&h.box.classList.toggle('act',p==='play'&&i===BJ.idx))}
-async function hitTo(h){dealer.act('deal');const c=draw();h.cards.push(c);await dealTo(h.el,c,{from:E.shoe});upd(h);pop(h.sc);return c}
-async function hitDealer(down=false){dealer.act('deal');const c=draw();BJ.dealer.push(c);const el=await dealTo(E.dealer,c,{from:E.shoe,down});if(down)BJ.hole=el;dScore();return c}
+async function hitTo(h){dealer.act('deal');const c=draw();h.cards.push(c);bjPeek();await dealTo(h.el,c,{from:E.shoe});upd(h);pop(h.sc);return c}
+async function hitDealer(down=false){dealer.act('deal');const c=draw();BJ.dealer.push(c);if(down)BJ.holeCard=c;bjPeek();const el=await dealTo(E.dealer,c,{from:E.shoe,down});if(down)BJ.hole=el;dScore();return c}
 const lock=async fn=>{if(BJ.busy)return;BJ.busy=true;try{await fn()}finally{BJ.busy=false}};
 
 E.deal.onclick=()=>lock(async()=>{if(BJ.phase!=='bet')return;const bet=getBet('bj');if(!canBet(bet))return;
   banner(E.msg,'');await sweep(E.dealer,...BJ.hands.map(h=>h.el));
   if(BJ.shoe.length<BJ.cut)newShoe();
-  take(bet);SFX.chips();BJ.total=bet;BJ.ins=0;BJ.hands=[{cards:[],bet}];BJ.dealer=[];BJ.idx=0;BJ.hole=null;BJ.phase='deal';buildHands();ui();E.dtot.textContent='';
+  take(bet);SFX.chips();BJ.total=bet;BJ.ins=0;BJ.hands=[{cards:[],bet}];BJ.dealer=[];BJ.idx=0;BJ.hole=null;BJ.holeCard=null;BJ.phase='deal';buildHands();ui();E.dtot.textContent='';
   const h=BJ.hands[0];await hitTo(h);await hitDealer();await hitTo(h);await hitDealer(true);
   if(BJ.dealer[0].r==='A'&&!isBJ(h.cards)&&S.bal>=bet/2){BJ.phase='ins';ui();banner(E.msg,'Страховка?','push');dealer.say('У меня туз. Страховку?');return}
   await afterPeek()});
@@ -51,7 +55,7 @@ E.split.onclick=()=>lock(async()=>{if(BJ.phase!=='play')return;const h=cur();if(
 async function next(){BJ.idx++;if(BJ.idx>=BJ.hands.length)return finish();const h=cur();ui();if(h.cards.length===1)await hitTo(h);if(hv(h.cards).t>=21)return next();ui()}
 
 async function finish(){BJ.phase='dealer';ui();await sleep(250);
-  if(BJ.hole&&BJ.hole.classList.contains('down')){BJ.hole.classList.remove('down');SFX.flip();await sleep(450)}dScore();
+  if(BJ.hole&&BJ.hole.classList.contains('down')){BJ.hole.classList.remove('down');SFX.flip();await sleep(450)}BJ.holeCard=null;bjPeek();dScore();
   const dBJ=isBJ(BJ.dealer),natural=BJ.hands.length===1&&!BJ.hands[0].split&&isBJ(BJ.hands[0].cards),live=BJ.hands.some(h=>hv(h.cards).t<=21);
   if(live&&!dBJ&&!natural)while(hv(BJ.dealer).t<17){await sleep(380);await hitDealer()}
   const d=hv(BJ.dealer).t;if(d>21){shake(E.dealer);SFX.clack()}

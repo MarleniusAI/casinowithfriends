@@ -18,11 +18,14 @@ $$('[data-lmq]').forEach(b=>b.onclick=()=>{if(LM.busy)return;inp.value=b.dataset
 function roll(){const u=rfloat();let r=0.99/(1-u);if(!isFinite(r)||r>1e6)r=1e6;r=Math.floor(r*100)/100;return Math.max(1,r)}
 function renderLast(fresh){$('#lm-last').innerHTML=S.lmLast.slice(0,20).map((r,i)=>`<span class="hc${fresh&&!i?' in':''}" style="color:${r.w?'#3ddc84':'#ff7a80'}">${fm(r.v)}×</span>`).join('')}
 renderLast(false);
+// режим владельца: заранее бросаем следующий множитель и показываем его
+function preRoll(){LM.next=roll();peek('limbo','Выпадет <b>×'+fm(LM.next)+'</b>')}
+preRoll();
 function lock(b){$('#lm-go').disabled=b;inp.disabled=b;$$('[data-lmq],[data-lma]').forEach(x=>x.disabled=b);$$('#p-limbo input,#p-limbo .controls button').forEach(x=>{if(x!==$('#lm-stop'))x.disabled=b})}
 async function once(){
   const bet=getBet('lm');if(!canBet(bet))return false;
   const t=target();inp.value=t;upd();take(bet);
-  const r=roll(),win=r>=t;
+  const r=LM.next,win=r>=t;
   big.classList.remove('win','lose');big.classList.add('run');banner($('#lm-msg'),'');
   const ms=800+rfloat()*400;let last=0;
   await tween(ms,e=>{const v=Math.max(1,Math.exp(Math.log(r)*e));big.textContent=fm(v)+'×';
@@ -32,7 +35,7 @@ async function once(){
   if(win){give(pay);FX.at(big,28,{speed:7})}else{SFX.lose();shake($('#lm-stage'))}
   banner($('#lm-msg'),win?`Выигрыш ${fmt(pay)} (×${fm(t)})`:`Мимо: выпало ${fm(r)}×, нужно ≥ ${fm(t)}×`,win?'win':'lose');
   logBet('Лимбо',bet,pay,`${fm(r)}× / цель ${fm(t)}×`);
-  S.lmLast.unshift({v:r,w:win});if(S.lmLast.length>30)S.lmLast.length=30;save();renderLast(true);
+  S.lmLast.unshift({v:r,w:win});if(S.lmLast.length>30)S.lmLast.length=30;save();renderLast(true);preRoll();
   return true}
 $('#lm-go').onclick=async()=>{if(LM.busy)return;LM.busy=true;lock(true);try{await once()}finally{LM.busy=false;lock(false)}};
 $$('[data-lma]').forEach(b=>b.onclick=async()=>{if(LM.busy)return;

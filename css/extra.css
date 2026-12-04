@@ -376,3 +376,8 @@
   .seat.me .cards .card3d:hover,.hands .card3d:hover{transform:translateY(-6px)}}
 .dk-hand .card3d.sel{transform:translateY(-22px)}
 @media (prefers-reduced-motion:reduce){.card3d.dealing,.card3d.fly,.card3d.flyd,.card3d.lift{animation-duration:.01s}}
+
+/* ===== Режим владельца ===== */
+#owner-peek{position:fixed;left:14px;bottom:14px;z-index:90;max-width:280px;padding:10px 14px;border-radius:12px;background:rgba(20,10,40,.92);border:1px solid #a77bff;box-shadow:0 0 18px rgba(167,123,255,.45);color:#eee;font-size:14px;pointer-events:none}
+#owner-peek b{display:block;color:#c9a8ff;font-size:12px;letter-spacing:.05em;margin-bottom:4px}
+#owner-peek.hide{display:none}

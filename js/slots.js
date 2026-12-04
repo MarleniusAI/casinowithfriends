@@ -11,6 +11,11 @@ const LINES=[[1,1,1],[0,0,0],[2,2,2],[0,1,2],[2,1,0]],LCOL=['#ffd84d','#4aa8ff',
 $('#sl-rtp').textContent=`· теоретический RTP ${(RTP*100).toFixed(2)}%`;
 $('#sl-pt').innerHTML=SYM.slice().reverse().map(x=>`<tr><td>${x.s} ${x.s} ${x.s}</td><td>×${x.p}</td></tr>`).join('')+'<tr><td>🍒 🍒 ✱</td><td>×3</td></tr><tr><td>🍒 ✱ ✱</td><td>×1</td></tr>';
 const rs=()=>wpick(SYM).s;
+/* Режим владельца: итог следующего спина выбирается заранее (то же распределение) и используется при вращении */
+let nextGrid=null;
+function rollNext(){nextGrid=[0,1,2].map(()=>[rs(),rs(),rs()]);let m=0;LINES.forEach(L=>{m+=pay3(...L.map((row,ri)=>nextGrid[ri][row]))});m/=5;
+  peek('slots','Следующий спин, средний ряд: '+nextGrid.map(r=>r[1]).join(' ')+'<br>'+(m?`Выплата <b>×${+m.toFixed(2)}</b> от ставки`:'Без выигрыша'))}
+rollNext();
 const symHTML=s=>`<div class="sym"><span>${s}</span></div>`;
 const machine=$('#slot-machine'),winEl=$('#sl-win'),svg=$('#sl-lines'),btn=$('#sl-spin'),autoBtn=$('#sl-auto');
 const reels=[0,1,2].map(()=>{const el=document.createElement('div');el.className='reel';el.innerHTML='<div class="strip"></div>';$('#slot').insertBefore(el,svg);const R={el,strip:$('.strip',el),cur:[rs(),rs(),rs()]};setStrip(R,R.cur);return R});
@@ -33,7 +38,7 @@ let busy=false,auto=0;
 async function spin(){
   if(busy)return false;const bet=getBet('sl');if(!canBet(bet)){auto=0;updAuto();return false}
   busy=true;btn.disabled=true;take(bet);clearWin();machine.classList.add('spinning');winEl.textContent='• • •';SFX.click();
-  const grid=[0,1,2].map(()=>[rs(),rs(),rs()]);  // grid[барабан][ряд]
+  const grid=nextGrid;  // grid[барабан][ряд]
   const tease=LINES.some(L=>grid[0][L[0]]===grid[1][L[1]]&&['7️⃣','💎','⭐'].includes(grid[0][L[0]]));
   const hum=SFX.loop(420,.05,'bandpass');
   const ps=[spinReel(reels[0],grid[0],1000),spinReel(reels[1],grid[1],1400),spinReel(reels[2],grid[2],tease?3000:1800)];
@@ -48,7 +53,7 @@ async function spin(){
   if(pay){give(pay);machine.classList.add('won');tween(900,e=>winEl.textContent='ВЫИГРЫШ '+fmt(Math.round(pay*e*100)/100)).then(()=>winEl.textContent='ВЫИГРЫШ '+fmt(pay));if(pay>=bet*3)FX.at($('#slot'),60,{speed:10})}
   else winEl.textContent='НЕТ ВЫИГРЫША';
   logBet('Слоты',bet,pay,grid.map(r=>r[1]).join(''));
-  busy=false;btn.disabled=false;return true}
+  busy=false;btn.disabled=false;rollNext();return true}
 function updAuto(){autoBtn.textContent=auto?`Стоп (${auto})`:'Авто ×10';autoBtn.classList.toggle('primary',!!auto)}
 btn.onclick=()=>spin();
 autoBtn.onclick=async()=>{if(auto){auto=0;updAuto();return}auto=10;updAuto();

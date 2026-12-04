@@ -20,6 +20,9 @@ const img=document.createElement('canvas');img.width=img.height=640;
 
 const W={rot:-Math.PI/2,spinning:false,active:false,looping:false,flap:0,flapV:0,lastK:null,busy:false};
 S.wfLast=S.wfLast||[];
+/* Режим владельца: сектор следующего вращения выбирается заранее */
+function wfRoll(){W.nextIdx=rint(N);const k=seq[W.nextIdx],t=TY[k];peek('wheel',`Выпадет: <b>${NAMES[k]||k}</b> (${t.p}:1)`)}
+wfRoll();
 function pegK(){return Math.floor((-Math.PI/2-W.rot-SW/2)/SW)}
 function draw(now){
   c.clearRect(0,0,640,660);
@@ -49,7 +52,7 @@ renderLast(false);
 
 $('#wf-spin').onclick=async()=>{if(W.busy)return;const tot=T.total();if(!tot){toast('Поставьте фишки на сектор');shake($('#wf-zones'));return}if(!canBet(tot))return;
   W.busy=true;T.lock=true;$('#wf-spin').disabled=true;take(tot);T.last={...T.bets};SFX.chips();banner($('#wf-msg'),'');dealer.act('spin');dealer.say('Крутим колесо удачи!');
-  const idx=rint(N),jit=(rfloat()-.5)*SW*.7;let target=-Math.PI/2-idx*SW+jit;while(target<W.rot+TAU*5)target+=TAU;
+  const idx=W.nextIdx,jit=(rfloat()-.5)*SW*.7;let target=-Math.PI/2-idx*SW+jit;while(target<W.rot+TAU*5)target+=TAU;
   const from=W.rot;W.spinning=true;startLoop();
   await tween(7000,e=>W.rot=from+(target-from)*e,ease.outQuart);
   const r0=W.rot;await tween(450,e=>W.rot=r0-SW*.07*Math.sin(e*Math.PI),ease.linear);W.rot=r0;
@@ -63,5 +66,5 @@ $('#wf-spin').onclick=async()=>{if(W.busy)return;const tot=T.total();if(!tot){to
   if(pay){give(pay);FX.at(cv,60,{speed:10})}else SFX.lose();
   logBet('Колесо фортуны',tot,pay,'сектор '+(NAMES[k]||k));
   S.wfLast.unshift(k);if(S.wfLast.length>50)S.wfLast.length=50;save();renderLast(true);
-  W.busy=false;T.lock=false;$('#wf-spin').disabled=false};
+  W.busy=false;T.lock=false;$('#wf-spin').disabled=false;wfRoll()};
 })();
